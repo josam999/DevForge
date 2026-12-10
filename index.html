@@ -1,0 +1,1259 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dev Forge — أدوات المطوّر في المتصفح</title>
+<meta name="description" content="أدوات مطوّر مجانية تشتغل في المتصفح: JSON، Base64، هاش، مولّد كلمات سر، UUID، URL، JWT، تحويل التاريخ، ومقارنة نصين. مفيش حساب ومفيش رفع.">
+<meta name="theme-color" content="#0b0f14">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Dev Forge — أدوات المطوّر في المتصفح">
+<meta property="og:description" content="عشرة أدوات للمطوّر تشتغل كلها في المتصفح: JSON، Base64، هاش، كلمات سر، UUID، URL، JWT، تاريخ، ومقارنة نصين. مفيش حساب ومفيش رفع.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23a78bfa'/%3E%3Cpath d='M24 20 12 32l12 12M40 20l12 12-12 12' fill='none' stroke='%230b0f14' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0b0f14; --bg2:#0f151d; --card:#131b24; --card2:#18222d; --line:#22303e;
+  --ink:#e6edf5; --dim:#93a4b7; --dim2:#6b7c90;
+  --acc:#a78bfa; --acc2:#7c3aed; --ok:#34d399; --warn:#fbbf24; --bad:#f87171; --info:#38bdf8;
+  --r:14px; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Naskh Arabic","Noto Sans Arabic",Tahoma,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1100px 500px at 80% -10%,rgba(124,58,237,.20),transparent 60%),
+    radial-gradient(800px 400px at 0% 0%,rgba(56,189,248,.10),transparent 55%),
+    var(--bg);
+  color:var(--ink); font-family:var(--sans); font-size:16px; line-height:1.6;
+  min-height:100vh; padding-bottom:40px;
+}
+a{color:var(--acc)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 14px}
+header.top{display:flex;align-items:center;gap:12px;padding:18px 0 10px;flex-wrap:wrap}
+.mark{
+  width:52px;height:52px;border-radius:15px;flex:0 0 auto;display:grid;place-items:center;
+  background:linear-gradient(145deg,#c4b5fd,var(--acc) 45%,var(--acc2));
+  box-shadow:0 8px 24px rgba(124,58,237,.35);
+}
+.mark svg{width:30px;height:30px}
+h1{font-size:26px;margin:0;letter-spacing:.2px;font-weight:800}
+h1 .en{font-family:var(--mono);font-weight:700}
+.tagline{margin:2px 0 0;color:var(--dim);font-size:13.5px}
+.tagline b{color:var(--ink);font-weight:600}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-inline-start:auto}
+.badge{font-size:11.5px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);color:var(--dim);background:rgba(255,255,255,.02);white-space:nowrap}
+.badge.on{color:var(--ok);border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.08)}
+.searchrow{display:flex;gap:8px;margin:12px 0 14px;align-items:center}
+.search{
+  flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:11px 14px;color:var(--ink);font-size:14.5px;font-family:var(--sans);outline:none;
+}
+.search:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(167,139,250,.16)}
+.search::placeholder{color:var(--dim2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tcard{
+  text-align:start;background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  padding:13px 12px;color:var(--ink);cursor:pointer;display:flex;gap:10px;align-items:center;
+  font-family:var(--sans);transition:transform .12s ease,border-color .12s ease,background .12s ease;
+  min-height:64px;
+}
+.tcard:active{transform:scale(.985)}
+.tcard:hover{border-color:#33465a;background:var(--card2)}
+.tcard[aria-current="true"]{border-color:var(--acc);background:linear-gradient(160deg,rgba(167,139,250,.14),rgba(124,58,237,.06))}
+.tcard .ic{width:34px;height:34px;border-radius:10px;flex:0 0 auto;display:grid;place-items:center;background:rgba(167,139,250,.13);color:var(--acc)}
+.tcard .ic svg{width:19px;height:19px}
+.tcard .nm{display:block;font-size:14px;font-weight:700;line-height:1.25}
+.tcard .sub{display:block;font-size:11px;color:var(--dim2);font-family:var(--mono);direction:ltr;text-align:start}
+.hidden{display:none!important}
+main{margin-top:16px}
+.panel{
+  background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);
+  border-radius:18px;padding:16px;margin-bottom:16px;
+}
+.panel > h2{margin:0 0 2px;font-size:19px;display:flex;align-items:center;gap:9px}
+.panel > h2 .en{font-family:var(--mono);font-size:12.5px;color:var(--dim2);font-weight:500}
+.panel > p.hint{margin:0 0 14px;color:var(--dim);font-size:13px}
+label.lbl{display:block;font-size:12.5px;color:var(--dim);margin:0 0 5px;font-weight:600}
+textarea,input[type=text],input[type=number],select{
+  width:100%;background:#0a0f15;border:1px solid var(--line);border-radius:11px;color:var(--ink);
+  padding:11px 12px;font-family:var(--mono);font-size:13.5px;line-height:1.55;outline:none;
+  direction:ltr;text-align:left;resize:vertical;
+}
+textarea{min-height:120px}
+textarea:focus,input:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(167,139,250,.14)}
+select{font-family:var(--sans);direction:rtl;text-align:right}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.row.tight{margin:6px 0}
+button.btn{
+  background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:10px;
+  padding:9px 14px;font-size:13.5px;font-family:var(--sans);font-weight:600;cursor:pointer;
+}
+button.btn:hover{border-color:#3b5169}
+button.btn:active{transform:scale(.985)}
+button.btn.primary{background:linear-gradient(160deg,var(--acc),var(--acc2));border-color:transparent;color:#0b0f14}
+button.btn.ghost{background:transparent}
+button.btn:disabled{opacity:.5;cursor:default}
+.out{
+  background:#080c11;border:1px solid var(--line);border-radius:11px;padding:11px 12px;
+  font-family:var(--mono);font-size:13px;white-space:pre-wrap;word-break:break-word;
+  direction:ltr;text-align:left;max-height:340px;overflow:auto;min-height:44px;
+}
+.out:empty:before{content:"—";color:var(--dim2)}
+.out .k{color:var(--info)}
+.meta{font-size:12px;color:var(--dim2);margin:6px 0 0}
+.meta b{color:var(--dim)}
+.msg{border-radius:10px;padding:9px 12px;font-size:13px;margin:8px 0 0;border:1px solid transparent}
+.msg.ok{background:rgba(52,211,153,.09);border-color:rgba(52,211,153,.3);color:#a7f3d0}
+.msg.bad{background:rgba(248,113,113,.09);border-color:rgba(248,113,113,.32);color:#fecaca}
+.msg.warn{background:rgba(251,191,36,.09);border-color:rgba(251,191,36,.3);color:#fde68a}
+.copy{
+  font-size:11.5px;padding:4px 9px;border-radius:8px;border:1px solid var(--line);background:transparent;
+  color:var(--dim);cursor:pointer;font-family:var(--sans);margin-inline-start:8px;vertical-align:middle;
+}
+.copy:hover{color:var(--ink);border-color:#3b5169}
+.copy.done{color:var(--ok);border-color:rgba(52,211,153,.4)}
+.hrow{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:0 0 4px}
+.hrow .t{font-size:12.5px;color:var(--dim);font-weight:600}
+table.kv{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12.5px;direction:ltr;text-align:left}
+table.kv td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top;word-break:break-all}
+table.kv td:first-child{color:var(--dim2);white-space:nowrap;width:96px}
+.hashrow{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:7px;background:#0a0f15}
+.hashrow .alg{font-family:var(--mono);font-size:11.5px;color:var(--acc);width:70px;flex:0 0 auto}
+.hashrow .val{font-family:var(--mono);font-size:11.5px;word-break:break-all;flex:1;min-width:0;direction:ltr;text-align:left;color:var(--ink)}
+.slider{width:100%;accent-color:var(--acc)}
+.checks{display:flex;flex-wrap:wrap;gap:10px 16px;margin:8px 0}
+.checks label{display:flex;align-items:center;gap:7px;font-size:13.5px;color:var(--ink);cursor:pointer}
+input[type=checkbox]{width:17px;height:17px;accent-color:var(--acc)}
+.pwbox{
+  display:flex;align-items:center;gap:8px;background:#080c11;border:1px solid var(--line);
+  border-radius:12px;padding:12px;direction:ltr;
+}
+.pwbox .pw{font-family:var(--mono);font-size:17px;letter-spacing:.6px;flex:1;word-break:break-all;text-align:left;color:#fff}
+.meter{height:7px;border-radius:99px;background:#1b2530;overflow:hidden;margin:10px 0 4px}
+.meter i{display:block;height:100%;width:0;background:var(--bad);transition:width .2s ease,background .2s ease}
+.strength{display:flex;justify-content:space-between;font-size:12px;color:var(--dim)}
+.diffbox{font-family:var(--mono);font-size:12.5px;direction:ltr;text-align:left;background:#080c11;border:1px solid var(--line);border-radius:11px;max-height:420px;overflow:auto}
+.dline{display:flex;gap:8px;padding:1px 10px;white-space:pre-wrap;word-break:break-word;line-height:1.5}
+.dline .n{flex:0 0 34px;color:var(--dim2);text-align:right;user-select:none;font-size:11px;padding-top:2px}
+.dline .s{flex:0 0 10px;color:var(--dim2);user-select:none}
+.dline.add{background:rgba(52,211,153,.11);color:#bbf7d0}
+.dline.del{background:rgba(248,113,113,.11);color:#fecaca}
+.dline.add .s{color:var(--ok)}
+.dline.del .s{color:var(--bad)}
+.dline.eq{color:#9fb0c2}
+.pill{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--dim);font-family:var(--mono)}
+.pill.g{color:var(--ok);border-color:rgba(52,211,153,.35)}
+.pill.r{color:var(--bad);border-color:rgba(248,113,113,.35)}
+.pill.y{color:var(--warn);border-color:rgba(251,191,36,.35)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:620px){.two{grid-template-columns:1fr}}
+footer{color:var(--dim2);font-size:12px;text-align:center;margin-top:26px;line-height:1.8}
+footer a{color:var(--dim)}
+.drop{
+  border:1.5px dashed var(--line);border-radius:12px;padding:16px;text-align:center;color:var(--dim);
+  font-size:13px;background:rgba(255,255,255,.015);cursor:pointer;
+}
+.drop.over{border-color:var(--acc);background:rgba(167,139,250,.08);color:var(--ink)}
+.filerow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.filerow .fname{font-family:var(--mono);font-size:12.5px;color:var(--dim);direction:ltr}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="mark" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#0b0f14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6 3 12l6 6M15 6l6 6-6 6"/></svg>
+  </div>
+  <div>
+    <h1><span class="en">Dev Forge</span></h1>
+    <p class="tagline"><b>أدوات المطوّر</b> — كلها في المتصفح، من غير رفع ومن غير حساب</p>
+  </div>
+  <div class="badges">
+    <span class="badge on" id="offlineBadge">شغال أوفلاين</span>
+    <span class="badge">مفيش رفع</span>
+  </div>
+</header>
+
+<div class="searchrow">
+  <input class="search" id="search" type="search" placeholder="دوّر على أداة… (json, base64, jwt)" aria-label="بحث في الأدوات">
+</div>
+
+<nav class="grid" id="grid" aria-label="الأدوات">
+  <button class="tcard" data-tool="json" aria-current="true">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H6a2 2 0 0 0-2 2v3a2 2 0 0 1-2 2 2 2 0 0 1 2 2v3a2 2 0 0 0 2 2h2M16 4h2a2 2 0 0 1 2 2v3a2 2 0 0 0 2 2 2 2 0 0 0-2 2v3a2 2 0 0 1-2 2h-2"/></svg></span>
+    <span><span class="nm">JSON</span><span class="sub">format · minify · validate</span></span>
+  </button>
+  <button class="tcard" data-tool="b64">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5h16v2M12 5v14M9 19h6"/></svg></span>
+    <span><span class="nm">Base64</span><span class="sub">text · files</span></span>
+  </button>
+  <button class="tcard" data-tool="hash">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg></span>
+    <span><span class="nm">هاش</span><span class="sub">md5 · sha</span></span>
+  </button>
+  <button class="tcard" data-tool="pwd">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+    <span><span class="nm">كلمة سر</span><span class="sub">generate · strength</span></span>
+  </button>
+  <button class="tcard" data-tool="uuid">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M3 12h18" opacity=".45"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg></span>
+    <span><span class="nm">UUID</span><span class="sub">v4</span></span>
+  </button>
+  <button class="tcard" data-tool="url">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/></svg></span>
+    <span><span class="nm">URL</span><span class="sub">encode · decode</span></span>
+  </button>
+  <button class="tcard" data-tool="jwt">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10V6l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+    <span><span class="nm">JWT</span><span class="sub">decode</span></span>
+  </button>
+  <button class="tcard" data-tool="ts">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+    <span><span class="nm">التاريخ</span><span class="sub">unix · iso</span></span>
+  </button>
+  <button class="tcard" data-tool="diff">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3v18M18 3v18M6 8h6M6 16h9"/><path d="M15 5.5 18 8l-3 2.5"/></svg></span>
+    <span><span class="nm">مقارنة</span><span class="sub">text diff</span></span>
+  </button>
+  <button class="tcard" data-tool="html">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5 3 12l5 7M16 5l5 7-5 7"/></svg></span>
+    <span><span class="nm">HTML entities</span><span class="sub">escape · unescape</span></span>
+  </button>
+</nav>
+
+<main>
+  <!-- JSON -->
+  <section class="panel" id="p-json">
+    <h2>JSON <span class="en">format · minify · validate</span></h2>
+    <p class="hint">الصق أي JSON، شوفه منسّق، صغّره، أو اعرف الخطأ في أنهي سطر بالظبط.</p>
+    <label class="lbl" for="jsonIn">الإدخال</label>
+    <textarea id="jsonIn" spellcheck="false" placeholder='{"name":"Dev Forge","tools":10,"ok":true}'></textarea>
+    <div class="row">
+      <button class="btn primary" id="jsonFmt">تنسيق</button>
+      <button class="btn" id="jsonMin">تصغير</button>
+      <button class="btn" id="jsonVal">تحقق</button>
+      <button class="btn ghost" id="jsonCopyIn">نسخ الإدخال</button>
+      <button class="btn ghost" id="jsonClear">تفريغ</button>
+      <select id="jsonIndent" style="max-width:130px" aria-label="المسافة">
+        <option value="2">مسافتين</option>
+        <option value="4">4 مسافات</option>
+        <option value="tab">تاب</option>
+      </select>
+    </div>
+    <div id="jsonMsg"></div>
+    <div class="hrow"><span class="t">الناتج</span><button class="copy" id="jsonCopy">نسخ</button></div>
+    <div class="out" id="jsonOut"></div>
+    <p class="meta" id="jsonMeta"></p>
+  </section>
+
+  <!-- BASE64 -->
+  <section class="panel hidden" id="p-b64">
+    <h2>Base64 <span class="en">text · files</span></h2>
+    <p class="hint">نص عربي أو إنجليزي أو ملف، رايح جاي، من غير ما يتبعت لحاجة.</p>
+    <label class="lbl" for="b64In">الإدخال</label>
+    <textarea id="b64In" spellcheck="false" placeholder="اكتب نص هنا أو الصق Base64"></textarea>
+    <div class="row">
+      <button class="btn primary" id="b64Enc">تشفير</button>
+      <button class="btn" id="b64Dec">فك</button>
+      <button class="btn ghost" id="b64Copy">نسخ الناتج</button>
+      <button class="btn ghost" id="b64Clear">تفريغ</button>
+      <label class="badge" style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="b64UrlSafe" style="width:15px;height:15px"> URL-safe</label>
+    </div>
+    <div id="b64Msg"></div>
+    <div class="hrow"><span class="t">الناتج</span><span class="pill" id="b64Size"></span></div>
+    <div class="out" id="b64Out"></div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+    <label class="lbl">ملف → Base64</label>
+    <div class="drop" id="b64Drop">دوس هنا أو اسحب ملف (أي حجم معقول)</div>
+    <input type="file" id="b64File" class="hidden">
+    <div class="filerow"><span class="fname" id="b64Fname"></span><button class="btn ghost hidden" id="b64FileCopy">نسخ الـ Base64</button><button class="btn ghost hidden" id="b64FileDown">تنزيل ملف .txt</button></div>
+    <div class="out hidden" id="b64FileOut" style="max-height:180px"></div>
+    <label class="lbl" style="margin-top:14px">Base64 → ملف</label>
+    <textarea id="b64FileIn" spellcheck="false" placeholder="الصق Base64 أو data URL هنا" style="min-height:80px"></textarea>
+    <div class="row"><button class="btn" id="b64MakeFile">اعمل ملف ونزّله</button><input type="text" id="b64Mime" value="application/octet-stream" style="max-width:230px" aria-label="نوع الملف"></div>
+    <div id="b64FileMsg"></div>
+  </section>
+  <!-- HASH -->
+  <section class="panel hidden" id="p-hash">
+    <h2>هاش <span class="en">md5 · sha-1 · sha-256 · sha-512</span></h2>
+    <p class="hint">اكتب نص أو اختار ملف، وكل الهاشات بتتحسب على جهازك في نفس اللحظة.</p>
+    <label class="lbl" for="hashIn">النص</label>
+    <textarea id="hashIn" spellcheck="false" placeholder="اكتب أي نص…" style="min-height:90px"></textarea>
+    <div class="row">
+      <button class="btn primary" id="hashGo">احسب</button>
+      <button class="btn ghost" id="hashFileBtn">اختار ملف</button>
+      <input type="file" id="hashFile" class="hidden">
+      <span class="pill" id="hashFileTag"></span>
+    </div>
+    <div id="hashMsg"></div>
+    <div id="hashOut"></div>
+    <p class="meta">الـ MD5 محسوب بكود جافاسكريبت جوه الصفحة، والباقي بـ Web Crypto في المتصفح نفسه.</p>
+  </section>
+
+  <!-- PASSWORD -->
+  <section class="panel hidden" id="p-pwd">
+    <h2>كلمة سر <span class="en">generator · strength</span></h2>
+    <p class="hint">بتتولد على جهازك من <code>crypto.getRandomValues</code>، مش على أي سيرفر.</p>
+    <div class="pwbox"><span class="pw" id="pwdOut">—</span><button class="copy" id="pwdCopy">نسخ</button></div>
+    <div class="meter"><i id="pwdBar"></i></div>
+    <div class="strength"><span id="pwdLabel">—</span><span id="pwdBits"></span></div>
+    <div class="row" style="margin-top:14px">
+      <label class="lbl" style="margin:0;display:flex;align-items:center;gap:10px;width:100%">
+        <span>الطول: <b id="pwdLenVal">20</b></span>
+        <input type="range" class="slider" id="pwdLen" min="6" max="64" value="20">
+      </label>
+    </div>
+    <div class="checks">
+      <label><input type="checkbox" id="pwdUpper" checked> ABC</label>
+      <label><input type="checkbox" id="pwdLower" checked> abc</label>
+      <label><input type="checkbox" id="pwdDigit" checked> 123</label>
+      <label><input type="checkbox" id="pwdSym" checked> !@#$</label>
+      <label><input type="checkbox" id="pwdNoAmb"> بدون المتشابه (0O1lI)</label>
+    </div>
+    <div class="row"><button class="btn primary" id="pwdGo">اعمل واحدة جديدة</button></div>
+    <div id="pwdMsg"></div>
+    <p class="meta">قوة كلمة السر = عدد الاحتمالات (بتّات الإنتروبي). فوق 80 بت يعتبر قوي جدًا.</p>
+  </section>
+
+  <!-- UUID -->
+  <section class="panel hidden" id="p-uuid">
+    <h2>UUID <span class="en">v4</span></h2>
+    <p class="hint">معرّفات عشوائية آمنة، بالعدد اللي تحتاجه، جاهزة للنسخ.</p>
+    <div class="row">
+      <input type="number" id="uuidCount" value="5" min="1" max="200" style="max-width:110px" aria-label="العدد">
+      <label class="badge" style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="uuidUpper" style="width:15px;height:15px"> حروف كبيرة</label>
+      <label class="badge" style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="uuidBraces" style="width:15px;height:15px"> بين أقواس</label>
+      <button class="btn primary" id="uuidGo">اعمل</button>
+      <button class="btn ghost" id="uuidCopy">نسخ الكل</button>
+    </div>
+    <div id="uuidMsg"></div>
+    <div class="out" id="uuidOut"></div>
+  </section>
+
+  <!-- URL -->
+  <section class="panel hidden" id="p-url">
+    <h2>URL <span class="en">encode · decode</span></h2>
+    <p class="hint">للـ query والـ path، وكمان تفكيك رابط كامل لعناصره.</p>
+    <label class="lbl" for="urlIn">الإدخال</label>
+    <textarea id="urlIn" spellcheck="false" placeholder="https://example.com/search?q=مرحبا&amp;page=2" style="min-height:90px"></textarea>
+    <div class="row">
+      <button class="btn primary" id="urlEnc">تشفير</button>
+      <button class="btn" id="urlDec">فك</button>
+      <button class="btn ghost" id="urlCopy">نسخ الناتج</button>
+      <select id="urlMode" style="max-width:190px" aria-label="النوع">
+        <option value="component">مكوّن (query / path)</option>
+        <option value="full">رابط كامل</option>
+      </select>
+    </div>
+    <div id="urlMsg"></div>
+    <div class="hrow"><span class="t">الناتج</span></div>
+    <div class="out" id="urlOut"></div>
+    <div class="row"><button class="btn ghost" id="urlParse">فكّك الرابط</button></div>
+    <div id="urlParseOut"></div>
+  </section>
+
+  <!-- JWT -->
+  <section class="panel hidden" id="p-jwt">
+    <h2>JWT <span class="en">decode</span></h2>
+    <p class="hint">يفك الـ header والـ payload ويقولك صلاحية التوكن. الفك بس — التوقيع مش بيتحقق هنا.</p>
+    <label class="lbl" for="jwtIn">التوكن</label>
+    <textarea id="jwtIn" spellcheck="false" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.…" style="min-height:90px"></textarea>
+    <div class="row">
+      <button class="btn primary" id="jwtGo">فك</button>
+      <button class="btn ghost" id="jwtClear">تفريغ</button>
+    </div>
+    <div id="jwtMsg"></div>
+    <div class="two">
+      <div><div class="hrow"><span class="t">Header</span><button class="copy" id="jwtCopyH">نسخ</button></div><div class="out" id="jwtHead"></div></div>
+      <div><div class="hrow"><span class="t">Payload</span><button class="copy" id="jwtCopyP">نسخ</button></div><div class="out" id="jwtPayload"></div></div>
+    </div>
+    <div id="jwtTimes"></div>
+  </section>
+
+  <!-- TIMESTAMP -->
+  <section class="panel hidden" id="p-ts">
+    <h2>التاريخ <span class="en">unix · iso</span></h2>
+    <p class="hint">ثواني أو مللي ثواني أو تاريخ مكتوب، وكل الصيغ في مكان واحد.</p>
+    <label class="lbl" for="tsIn">الإدخال</label>
+    <input type="text" id="tsIn" placeholder="1765440000 أو 2026-12-10T14:00:00Z" value="">
+    <div class="row">
+      <button class="btn primary" id="tsGo">حوّل</button>
+      <button class="btn" id="tsNow">دلوقتي</button>
+      <button class="btn ghost" id="tsCopy">نسخ الكل</button>
+    </div>
+    <div id="tsMsg"></div>
+    <table class="kv" id="tsOut"></table>
+  </section>
+
+  <!-- DIFF -->
+  <section class="panel hidden" id="p-diff">
+    <h2>مقارنة نصين <span class="en">text diff</span></h2>
+    <p class="hint">الصق النص القديم والجديد، وشوف السطور اللي اتشالت واللي اتضافت.</p>
+    <div class="two">
+      <div><label class="lbl" for="diffA">الأصلي</label><textarea id="diffA" spellcheck="false" placeholder="السطر الأول&#10;السطر التاني"></textarea></div>
+      <div><label class="lbl" for="diffB">الجديد</label><textarea id="diffB" spellcheck="false" placeholder="السطر الأول&#10;السطر التالت"></textarea></div>
+    </div>
+    <div class="row">
+      <button class="btn primary" id="diffGo">قارن</button>
+      <button class="btn ghost" id="diffClear">تفريغ</button>
+      <label class="badge" style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="diffIgnoreCase" style="width:15px;height:15px"> تجاهل حالة الحروف</label>
+    </div>
+    <div id="diffMsg"></div>
+    <div class="hrow"><span class="t">النتيجة</span><span id="diffStats"></span></div>
+    <div class="diffbox" id="diffOut"></div>
+  </section>
+
+  <!-- HTML ENTITIES -->
+  <section class="panel hidden" id="p-html">
+    <h2>HTML entities <span class="en">escape · unescape</span></h2>
+    <p class="hint">لو محتاج تحط كود جوه صفحة، أو تفك كود ملزوق من صفحة تانية.</p>
+    <label class="lbl" for="htmlIn">الإدخال</label>
+    <textarea id="htmlIn" spellcheck="false" placeholder='&lt;p class="x"&gt;مرحبا &amp; أهلا&lt;/p&gt;'></textarea>
+    <div class="row">
+      <button class="btn primary" id="htmlEnc">تشفير</button>
+      <button class="btn" id="htmlDec">فك</button>
+      <button class="btn ghost" id="htmlCopy">نسخ الناتج</button>
+    </div>
+    <div id="htmlMsg"></div>
+    <div class="hrow"><span class="t">الناتج</span></div>
+    <div class="out" id="htmlOut"></div>
+  </section>
+</main>
+
+<footer>
+  <div>Dev Forge — كل الحسابات بتحصل في المتصفح على جهازك. الصفحة مش بتبعت أي حاجة لأي مكان.</div>
+  <div style="margin-top:6px">Made by <a href="https://github.com/josam999" target="_blank" rel="noopener">josam999</a></div>
+</footer>
+</div>
+<script>
+/* ===== CORE (pure functions, no DOM) ===== */
+var DF = (function(){
+  "use strict";
+
+  function utf8Bytes(str){
+    if (typeof TextEncoder !== "undefined") return new TextEncoder().encode(str);
+    var out=[], i, c;
+    for(i=0;i<str.length;i++){
+      c=str.charCodeAt(i);
+      if(c<0x80) out.push(c);
+      else if(c<0x800){ out.push(0xc0|(c>>6),0x80|(c&63)); }
+      else if(c>=0xd800&&c<=0xdbff&&i+1<str.length){
+        var c2=str.charCodeAt(i+1);
+        if(c2>=0xdc00&&c2<=0xdfff){
+          var cp=0x10000+((c-0xd800)<<10)+(c2-0xdc00); i++;
+          out.push(0xf0|(cp>>18),0x80|((cp>>12)&63),0x80|((cp>>6)&63),0x80|(cp&63));
+        } else out.push(0xef,0xbf,0xbd);
+      }
+      else if(c>=0xd800&&c<=0xdfff) out.push(0xef,0xbf,0xbd);
+      else out.push(0xe0|(c>>12),0x80|((c>>6)&63),0x80|(c&63));
+    }
+    return new Uint8Array(out);
+  }
+  function utf8Decode(bytes){
+    if (typeof TextDecoder !== "undefined") return new TextDecoder("utf-8",{fatal:false}).decode(bytes);
+    var s="", i=0;
+    while(i<bytes.length){
+      var b=bytes[i++];
+      if(b<0x80) s+=String.fromCharCode(b);
+      else if(b>=0xc0&&b<0xe0) s+=String.fromCharCode(((b&31)<<6)|(bytes[i++]&63));
+      else if(b>=0xe0&&b<0xf0) s+=String.fromCharCode(((b&15)<<12)|((bytes[i++]&63)<<6)|(bytes[i++]&63));
+      else { var cp=((b&7)<<18)|((bytes[i++]&63)<<12)|((bytes[i++]&63)<<6)|(bytes[i++]&63); cp-=0x10000; s+=String.fromCharCode(0xd800+(cp>>10),0xdc00+(cp&1023)); }
+    }
+    return s;
+  }
+  function bytesToHex(b){
+    var s="", i;
+    for(i=0;i<b.length;i++) s+=(b[i]<16?"0":"")+b[i].toString(16);
+    return s;
+  }
+
+  /* ---- MD5 over bytes ---- */
+  var MD5S=[7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22,
+            5,9,14,20,5,9,14,20,5,9,14,20,5,9,14,20,
+            4,11,16,23,4,11,16,23,4,11,16,23,4,11,16,23,
+            6,10,15,21,6,10,15,21,6,10,15,21,6,10,15,21];
+  var MD5K=(function(){ var K=new Int32Array(64); for(var i=0;i<64;i++) K[i]=Math.floor(Math.abs(Math.sin(i+1))*4294967296)|0; return K; })();
+  function md5(bytes){
+    var l=bytes.length, pad=((l%64)<56)?(56-(l%64)):(120-(l%64));
+    var n=l+pad+8, buf=new Uint8Array(n);
+    buf.set(bytes); buf[l]=0x80;
+    var bits=l*8, lo=bits>>>0, hi=Math.floor(bits/4294967296);
+    for(var i=0;i<4;i++){ buf[n-8+i]=(lo>>>(8*i))&255; buf[n-4+i]=(hi>>>(8*i))&255; }
+    var a0=0x67452301|0,b0=0xefcdab89|0,c0=0x98badcfe|0,d0=0x10325476|0;
+    var M=new Int32Array(16);
+    for(var off=0;off<n;off+=64){
+      for(var j=0;j<16;j++) M[j]=buf[off+j*4]|(buf[off+j*4+1]<<8)|(buf[off+j*4+2]<<16)|(buf[off+j*4+3]<<24);
+      var A=a0,B=b0,C=c0,D=d0,k,F,g,x,sh,tmp;
+      for(k=0;k<64;k++){
+        if(k<16){ F=(B&C)|(~B&D); g=k; }
+        else if(k<32){ F=(D&B)|(~D&C); g=(5*k+1)%16; }
+        else if(k<48){ F=B^C^D; g=(3*k+5)%16; }
+        else { F=C^(B|~D); g=(7*k)%16; }
+        tmp=D; D=C; C=B;
+        x=(A+F+MD5K[k]+M[g])|0; sh=MD5S[k];
+        B=(B+((x<<sh)|(x>>>(32-sh))))|0;
+        A=tmp;
+      }
+      a0=(a0+A)|0; b0=(b0+B)|0; c0=(c0+C)|0; d0=(d0+D)|0;
+    }
+    var w=[a0,b0,c0,d0], out="";
+    for(i=0;i<4;i++) for(var q=0;q<4;q++) out+=(((w[i]>>>(q*8))&255)<16?"0":"")+(((w[i]>>>(q*8))&255).toString(16));
+    return out;
+  }
+  function md5Text(str){ return md5(utf8Bytes(str)); }
+
+  /* ---- base64 ---- */
+  var B64C="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  var B64L=(function(){ var m={},i; for(i=0;i<64;i++) m[B64C[i]]=i; return m; })();
+  function b64EncodeBytes(bytes, urlSafe){
+    var out=[], i, n=bytes.length;
+    for(i=0;i<n;i+=3){
+      var b0=bytes[i], b1=(i+1<n)?bytes[i+1]:0, b2=(i+2<n)?bytes[i+2]:0;
+      out.push(B64C[b0>>2]);
+      out.push(B64C[((b0&3)<<4)|(b1>>4)]);
+      out.push((i+1<n)?B64C[((b1&15)<<2)|(b2>>6)]:"=");
+      out.push((i+2<n)?B64C[b2&63]:"=");
+    }
+    var s=out.join("");
+    if(urlSafe) s=s.replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+    return s;
+  }
+  function b64DecodeToBytes(str){
+    var s=String(str).replace(/[\s\r\n]/g,"").replace(/-/g,"+").replace(/_/g,"/").replace(/=+$/,"");
+    if(!s.length) return new Uint8Array(0);
+    var bad=s.match(/[^A-Za-z0-9+/]/);
+    if(bad) throw new Error("فيه حرف مش من Base64: «"+bad[0]+"»");
+    if(s.length%4===1) throw new Error("طول Base64 ناقص حرف");
+    while(s.length%4) s+="=";
+    var out=new Uint8Array(Math.floor(s.length*3/4)), p=0, i, c0,c1,c2,c3;
+    for(i=0;i<s.length;i+=4){
+      c0=B64L[s[i]]; c1=B64L[s[i+1]]; c2=s[i+2]==="="?-1:B64L[s[i+2]]; c3=s[i+3]==="="?-1:B64L[s[i+3]];
+      out[p++]=(c0<<2)|(c1>>4);
+      if(c2>=0) out[p++]=((c1&15)<<4)|(c2>>2);
+      if(c3>=0) out[p++]=((c2&3)<<6)|c3;
+    }
+    return out.subarray(0,p);
+  }
+  function b64EncodeText(str,urlSafe){ return b64EncodeBytes(utf8Bytes(str),urlSafe); }
+  function b64DecodeText(str){ return utf8Decode(b64DecodeToBytes(str)); }
+
+  /* ---- hashes ---- */
+  function subtleDigest(algo, bytes){
+    if(!(window.crypto&&window.crypto.subtle)) return Promise.reject(new Error("Web Crypto مش متاح في المتصفح ده (لازم https)"));
+    return window.crypto.subtle.digest(algo, bytes).then(function(buf){ return bytesToHex(new Uint8Array(buf)); });
+  }
+
+  /* ---- JSON validate with exact position ---- */
+  function jsonCheck(text){
+    var i=0, n=text.length;
+    function bad(pos,msg){ var e=new Error(msg); e.pos=pos; throw e; }
+    function ws(){ while(i<n){ var c=text.charCodeAt(i); if(c===32||c===9||c===10||c===13) i++; else break; } }
+    function val(){
+      ws();
+      if(i>=n) bad(i,"ناقص قيمة");
+      var c=text[i];
+      if(c==="{") return obj();
+      if(c==="[") return arr();
+      if(c==='"') return str();
+      if(c==="-"||(c>="0"&&c<="9")) return num();
+      if(text.substr(i,4)==="true"){ i+=4; return true; }
+      if(text.substr(i,5)==="false"){ i+=5; return false; }
+      if(text.substr(i,4)==="null"){ i+=4; return null; }
+      bad(i,"حرف مش متوقع: «"+c+"»");
+    }
+    function obj(){
+      i++; var o={}; ws();
+      if(text[i]==="}"){ i++; return o; }
+      for(;;){
+        ws();
+        if(i>=n) bad(i,"ناقص قوس } في الآخر");
+        if(text[i]!=="\"") bad(i,"المفتاح لازم يكون بين علامات تنصيص");
+        var k=str(); ws();
+        if(text[i]!==":") bad(i,"ناقص نقطتين : بعد المفتاح");
+        i++; o[k]=val(); ws();
+        if(text[i]===","){ i++; ws(); if(text[i]==="}") bad(i,"فاصلة زيادة قبل }"); continue; }
+        if(text[i]==="}"){ i++; return o; }
+        if(i>=n) bad(i,"ناقص قوس } في الآخر");
+        bad(i,"ناقص فاصلة أو قوس }");
+      }
+    }
+    function arr(){
+      i++; var a=[]; ws();
+      if(text[i]==="]"){ i++; return a; }
+      for(;;){
+        a.push(val()); ws();
+        if(text[i]===","){ i++; ws(); if(text[i]==="]") bad(i,"فاصلة زيادة قبل ]"); continue; }
+        if(text[i]==="]"){ i++; return a; }
+        if(i>=n) bad(i,"ناقص قوس ] في الآخر");
+        bad(i,"ناقص فاصلة أو قوس ]");
+      }
+    }
+    function str(){
+      i++; var out="";
+      for(;;){
+        if(i>=n) bad(i,"نص مش مقفول — ناقص علامة \"");
+        var c=text[i];
+        if(c==="\""){ i++; return out; }
+        if(c==="\\"){
+          i++; var e=text[i];
+          if(e===undefined) bad(i,"نص مش مقفول — ناقص علامة \"");
+          if("\"\\/bfnrt".indexOf(e)>=0){ i++; continue; }
+          if(e==="u"){
+            var hex=text.substr(i+1,4);
+            if(!/^[0-9a-fA-F]{4}$/.test(hex)) bad(i,"\\u لازم بعده 4 أرقام هيكس");
+            i+=5; continue;
+          }
+          bad(i,"علامة \\ مش مسموحة جوه النص");
+        }
+        if(text.charCodeAt(i)<32) bad(i,"فيه حرف تحكم جوه النص (زي سطر جديد) — لازم يبقى \\n");
+        i++;
+      }
+    }
+    function num(){
+      var rest=text.slice(i);
+      var m=rest.match(/^-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?/);
+      if(!m||!m[0]) bad(i,"رقم مش سليم");
+      i+=m[0].length;
+      var after=text[i];
+      if(after&&/[0-9a-zA-Z.\-+]/.test(after)) bad(i,"رقم مش سليم (زيادة بعد الرقم)");
+      return Number(m[0]);
+    }
+    try{
+      val(); ws();
+      if(i<n) bad(i,"حاجة زيادة بعد نهاية الـ JSON");
+      return {ok:true};
+    }catch(e){
+      if(e && typeof e.pos==="number") return {ok:false,pos:e.pos,message:e.message};
+      return {ok:false,pos:0,message:String(e.message||e)};
+    }
+  }
+  function jsonError(text,pos,message){
+    if(pos<0||pos>text.length) pos=text.length;
+    var before=text.slice(0,pos);
+    var line=before.split("\n").length;
+    var col=pos-(before.lastIndexOf("\n")+1)+1;
+    var lines=text.split("\n");
+    var src=lines[line-1]||"";
+    var from=Math.max(0,col-26), to=Math.min(src.length,col+25);
+    var snippet=(from>0?"…":"")+src.slice(from,to)+(to<src.length?"…":"");
+    var caret="";
+    for(var i=0;i<(col-1-from)+(from>0?1:0);i++) caret+=" ";
+    return {line:line,col:col,pos:pos,message:message,snippet:snippet,caret:caret+"^"};
+  }
+
+  /* ---- diff ---- */
+  function splitLines(s){
+    if(s==="") return [];
+    return s.replace(/\r\n/g,"\n").replace(/\r/g,"\n").split("\n");
+  }
+  function diffLines(aText,bText,ignoreCase){
+    var a=splitLines(aText), b=splitLines(bText);
+    if(ignoreCase){ a=a.map(function(x){return x.toLowerCase();}); b=b.map(function(x){return x.toLowerCase();}); }
+    // trim common prefix / suffix
+    var p=0; while(p<a.length&&p<b.length&&a[p]===b[p]) p++;
+    var s=0; while(s<a.length-p&&s<b.length-p&&a[a.length-1-s]===b[b.length-1-s]) s++;
+    var am=a.slice(p,a.length-s), bm=b.slice(p,b.length-s);
+    var n=am.length, m=bm.length;
+    var rows=[], i, j;
+    for(i=0;i<p;i++) rows.push({t:"eq",s:a[i]});
+    var dp=new Uint32Array((n+1)*(m+1));
+    for(i=n-1;i>=0;i--) for(j=m-1;j>=0;j--)
+      dp[i*(m+1)+j]=(am[i]===bm[j])?dp[(i+1)*(m+1)+j+1]+1:Math.max(dp[(i+1)*(m+1)+j],dp[i*(m+1)+j+1]);
+    i=0;j=0;
+    while(i<n&&j<m){
+      if(am[i]===bm[j]){ rows.push({t:"eq",s:am[i]}); i++; j++; }
+      else if(dp[(i+1)*(m+1)+j]>=dp[i*(m+1)+j+1]){ rows.push({t:"del",s:am[i]}); i++; }
+      else { rows.push({t:"add",s:bm[j]}); j++; }
+    }
+    while(i<n){ rows.push({t:"del",s:am[i++]}); }
+    while(j<m){ rows.push({t:"add",s:bm[j++]}); }
+    for(i=a.length-s;i<a.length;i++) rows.push({t:"eq",s:a[i]});
+    var added=0, removed=0, same=0;
+    rows.forEach(function(r){ if(r.t==="add") added++; else if(r.t==="del") removed++; else same++; });
+    return {rows:rows,added:added,removed:removed,same:same,truncated:false};
+  }
+
+  /* ---- password ---- */
+  var SETS={upper:"ABCDEFGHIJKLMNOPQRSTUVWXYZ", lower:"abcdefghijklmnopqrstuvwxyz", digit:"0123456789", sym:"!@#$%^&*()-_=+[]{};:,.?/", amb:"0O1lI|`'\""};
+  function poolFor(opt){
+    var p="";
+    if(opt.upper) p+=SETS.upper;
+    if(opt.lower) p+=SETS.lower;
+    if(opt.digit) p+=SETS.digit;
+    if(opt.sym) p+=SETS.sym;
+    if(opt.noAmb) p=p.split("").filter(function(c){ return SETS.amb.indexOf(c)<0; }).join("");
+    return p;
+  }
+  function randInt(max){
+    if(window.crypto&&window.crypto.getRandomValues){
+      var lim=Math.floor(4294967296/max)*max, v;
+      do{ v=window.crypto.getRandomValues(new Uint32Array(1))[0]; }while(v>=lim);
+      return v%max;
+    }
+    return Math.floor(Math.random()*max);
+  }
+  function shuffle(arr){
+    for(var i=arr.length-1;i>0;i--){ var j=randInt(i+1), t=arr[i]; arr[i]=arr[j]; arr[j]=t; }
+    return arr;
+  }
+  function genPassword(opt){
+    var pools=[];
+    if(opt.upper) pools.push(SETS.upper);
+    if(opt.lower) pools.push(SETS.lower);
+    if(opt.digit) pools.push(SETS.digit);
+    if(opt.sym) pools.push(SETS.sym);
+    if(!pools.length) return null;
+    function clean(s){ return opt.noAmb? s.split("").filter(function(c){return SETS.amb.indexOf(c)<0;}).join("") : s; }
+    pools=pools.map(clean).filter(function(p){return p.length;});
+    if(!pools.length) return null;
+    var len=Math.max(opt.length,pools.length), chars=[], i;
+    for(i=0;i<pools.length;i++) chars.push(pools[i][randInt(pools[i].length)]);
+    var all=pools.join("");
+    while(chars.length<len) chars.push(all[randInt(all.length)]);
+    return shuffle(chars).join("");
+  }
+  function entropyBits(len, opt){
+    var n=poolFor(opt).length;
+    if(n<=1) return 0;
+    return Math.round(len*Math.log2(n));
+  }
+
+  /* ---- uuid ---- */
+  function uuidV4(){
+    if(window.crypto&&window.crypto.randomUUID) return window.crypto.randomUUID();
+    var b=new Uint8Array(16);
+    if(window.crypto&&window.crypto.getRandomValues) window.crypto.getRandomValues(b);
+    else for(var i=0;i<16;i++) b[i]=Math.floor(Math.random()*256);
+    b[6]=(b[6]&0x0f)|0x40; b[8]=(b[8]&0x3f)|0x80;
+    return bytesToHex(b).replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/,"$1-$2-$3-$4-$5");
+  }
+
+  /* ---- timestamp ---- */
+  function parseTimestamp(input){
+    var s=String(input==null?"":input).trim();
+    if(!s) return {error:"اكتب رقم أو تاريخ"};
+    if(/^-?\d+(\.\d+)?$/.test(s)){
+      var num=Number(s), ms, unit;
+      if(Math.abs(num)>=1e14) return {error:"الرقم كبير أوي، مش تاريخ"};
+      if(Math.abs(num)>=1e11){ ms=num; unit="ms"; }
+      else { ms=num*1000; unit="s"; }
+      return {ms:Math.round(ms), unit:unit};
+    }
+    var t=Date.parse(s);
+    if(isNaN(t)) t=Date.parse(s.replace(" ","T"));
+    if(isNaN(t)) return {error:"مش عارف أقرا التاريخ ده"};
+    return {ms:t, unit:"date"};
+  }
+  function relative(ms){
+    var d=ms-Date.now(), a=Math.abs(d);
+    var mins=Math.round(a/60000), hrs=Math.round(a/3600000), days=Math.round(a/86400000);
+    var txt;
+    if(a<45000) txt="ثواني";
+    else if(a<5400000) txt=mins+" دقيقة";
+    else if(a<79200000) txt=hrs+" ساعة";
+    else if(a<2592000000) txt=days+" يوم";
+    else if(a<31536000000) txt=Math.round(days/30)+" شهر";
+    else txt=(days/365).toFixed(1)+" سنة";
+    return d>=0? "بعد "+txt : "من "+txt;
+  }
+
+  /* ---- html entities ---- */
+  var NAMED={amp:"&",lt:"<",gt:">",quot:'"',apos:"'",nbsp:"\u00a0",copy:"\u00a9",reg:"\u00ae",
+    trade:"\u2122",hellip:"\u2026",mdash:"\u2014",ndash:"\u2013",laquo:"\u00ab",raquo:"\u00bb",
+    times:"\u00d7",divide:"\u00f7",euro:"\u20ac",pound:"\u00a3",yen:"\u00a5",cent:"\u00a2",
+    deg:"\u00b0",plusmn:"\u00b1",frac12:"\u00bd",sup2:"\u00b2",sup3:"\u00b3",micro:"\u00b5",
+    para:"\u00b6",middot:"\u00b7",bull:"\u2022",dagger:"\u2020",lsquo:"\u2018",rsquo:"\u2019",
+    ldquo:"\u201c",rdquo:"\u201d",larr:"\u2190",rarr:"\u2192",uarr:"\u2191",darr:"\u2193",
+    infin:"\u221e",ne:"\u2260",le:"\u2264",ge:"\u2265",asymp:"\u2248",equiv:"\u2261",sum:"\u2211",
+    prod:"\u220f",radic:"\u221a",int:"\u222b",part:"\u2202",Delta:"\u0394",Omega:"\u03a9",pi:"\u03c0",
+    lbrace:"{",rbrace:"}",lbrack:"[",rbrack:"]",lowbar:"_",num:"#",dollar:"$",percnt:"%",sol:"/",bsol:"\\"};
+  function htmlEncode(s){
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  }
+  function htmlDecode(s){
+    return String(s).replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]*);/g,function(all,name){
+      if(name[0]==="#"){
+        var cp=name[1]==="x"||name[1]==="X"?parseInt(name.slice(2),16):parseInt(name.slice(1),10);
+        if(isFinite(cp)&&cp>=0&&cp<=0x10ffff) return String.fromCodePoint(cp);
+        return all;
+      }
+      return Object.prototype.hasOwnProperty.call(NAMED,name)?NAMED[name]:all;
+    });
+  }
+
+  function formatBytes(n){
+    if(n<1024) return n+" B";
+    if(n<1048576) return (n/1024).toFixed(1)+" KB";
+    return (n/1048576).toFixed(2)+" MB";
+  }
+
+  return {
+    utf8Bytes:utf8Bytes, utf8Decode:utf8Decode, bytesToHex:bytesToHex, md5:md5, md5Text:md5Text,
+    b64EncodeBytes:b64EncodeBytes, b64DecodeToBytes:b64DecodeToBytes, b64EncodeText:b64EncodeText,
+    b64DecodeText:b64DecodeText, subtleDigest:subtleDigest, jsonCheck:jsonCheck, jsonError:jsonError, splitLines:splitLines,
+    diffLines:diffLines, genPassword:genPassword, entropyBits:entropyBits, uuidV4:uuidV4,
+    parseTimestamp:parseTimestamp, relative:relative, htmlEncode:htmlEncode, htmlDecode:htmlDecode,
+    formatBytes:formatBytes, randInt:randInt
+  };
+})();
+if(typeof window!=="undefined") window.DF=DF;
+if(typeof module!=="undefined") module.exports=DF;
+</script>
+<script>
+/* ===== UI ===== */
+(function(){
+  "use strict";
+  var $=function(id){return document.getElementById(id);};
+  var qsa=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
+
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+  function setMsg(el,kind,text){
+    if(!text){ el.innerHTML=""; return; }
+    el.innerHTML='<div class="msg '+kind+'">'+esc(text)+'</div>';
+  }
+  function copyText(text,btn){
+    function done(){
+      if(!btn) return;
+      var old=btn.textContent; btn.textContent="اتنسخ ✓"; btn.classList.add("done");
+      setTimeout(function(){ btn.textContent=old; btn.classList.remove("done"); },1400);
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done,function(){ legacy(); });
+    } else legacy();
+    function legacy(){
+      var ta=document.createElement("textarea");
+      ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); done(); }catch(e){}
+      document.body.removeChild(ta);
+    }
+  }
+
+  /* ---- navigation ---- */
+  var cards=qsa(".tcard");
+  var current="json";
+  function show(tool){
+    current=tool;
+    cards.forEach(function(c){ c.setAttribute("aria-current", c.dataset.tool===tool?"true":"false"); });
+    qsa("main .panel").forEach(function(p){ p.classList.toggle("hidden", p.id!=="p-"+tool); });
+    try{ localStorage.setItem("df.tool",tool); }catch(e){}
+    if(tool==="pwd" && !$("pwdOut").textContent.trim().replace("—","")) makePassword();
+    var panel=$("p-"+tool);
+    if(panel){
+      var y=panel.getBoundingClientRect().top+window.pageYOffset-8;
+      if(Math.abs(window.pageYOffset-y)>40) window.scrollTo({top:y,behavior:"smooth"});
+    }
+  }
+  cards.forEach(function(c){
+    c.addEventListener("click",function(){ show(c.dataset.tool); });
+  });
+  try{
+    var last=localStorage.getItem("df.tool");
+    if(last && $("p-"+last)) show(last);
+  }catch(e){}
+
+  /* ---- search ---- */
+  $("search").addEventListener("input",function(){
+    var q=this.value.trim().toLowerCase();
+    cards.forEach(function(c){
+      var t=(c.textContent||"").toLowerCase()+" "+(c.dataset.tool||"");
+      c.classList.toggle("hidden", q!=="" && t.indexOf(q)<0);
+    });
+  });
+
+  /* ---- offline badge ---- */
+  function net(){
+    var on=navigator.onLine!==false;
+    var b=$("offlineBadge");
+    b.textContent=on?"شغال أوفلاين":"مفيش نت — وبرضه شغال";
+    b.classList.toggle("on",true);
+  }
+  window.addEventListener("online",net); window.addEventListener("offline",net); net();
+
+  /* ================= JSON ================= */
+  function jsonIndentVal(){
+    var v=$("jsonIndent").value;
+    return v==="tab"?"\t":Number(v);
+  }
+  function jsonRun(mode){
+    var txt=$("jsonIn").value, out=$("jsonOut"), meta=$("jsonMeta"), msg=$("jsonMsg");
+    out.textContent=""; meta.textContent=""; msg.innerHTML="";
+    if(!txt.trim()){ setMsg(msg,"warn","مفيش حاجة في الإدخال."); return; }
+    var chk=DF.jsonCheck(txt);
+    if(!chk.ok){
+      var e=DF.jsonError(txt,chk.pos,chk.message);
+      setMsg(msg,"bad","خطأ في السطر "+e.line+"، العمود "+e.col+" — "+e.message);
+      out.textContent=e.snippet+"\n"+e.caret;
+      out.style.color="#fecaca";
+      meta.textContent="";
+      return;
+    }
+    var val=JSON.parse(txt);
+    out.style.color="";
+    if(mode==="validate"){
+      setMsg(msg,"ok","JSON سليم ✓");
+      out.textContent="صح: "+describe(val);
+      meta.textContent="مفيش أخطاء.";
+      return;
+    }
+    var s=mode==="min"?JSON.stringify(val):JSON.stringify(val,null,jsonIndentVal());
+    out.textContent=s;
+    setMsg(msg,"ok","JSON سليم ✓");
+    meta.textContent=describe(val)+" · "+s.length.toLocaleString("en-US")+" حرف · "+(new Blob([s]).size).toLocaleString("en-US")+" بايت";
+  }
+  function describe(v){
+    if(Array.isArray(v)) return "مصفوفة فيها "+v.length+" عنصر";
+    if(v===null) return "null";
+    if(typeof v==="object") return "كائن فيه "+Object.keys(v).length+" مفتاح";
+    return typeof v+" · "+JSON.stringify(v);
+  }
+  $("jsonFmt").addEventListener("click",function(){ jsonRun("fmt"); });
+  $("jsonMin").addEventListener("click",function(){ jsonRun("min"); });
+  $("jsonVal").addEventListener("click",function(){ jsonRun("validate"); });
+  $("jsonCopy").addEventListener("click",function(){ copyText($("jsonOut").textContent,this); });
+  $("jsonCopyIn").addEventListener("click",function(){ copyText($("jsonIn").value,this); });
+  $("jsonClear").addEventListener("click",function(){ $("jsonIn").value=""; $("jsonOut").textContent=""; $("jsonMeta").textContent=""; $("jsonMsg").innerHTML=""; });
+
+  /* ================= BASE64 ================= */
+  $("b64Enc").addEventListener("click",function(){
+    var msg=$("b64Msg"), out=$("b64Out");
+    msg.innerHTML="";
+    var t=$("b64In").value;
+    if(!t.length){ setMsg(msg,"warn","مفيش حاجة في الإدخال."); return; }
+    var s=DF.b64EncodeText(t,$("b64UrlSafe").checked);
+    out.textContent=s;
+    $("b64Size").textContent=DF.formatBytes(new Blob([s]).size)+" · "+s.length+" حرف";
+  });
+  $("b64Dec").addEventListener("click",function(){
+    var msg=$("b64Msg"), out=$("b64Out");
+    msg.innerHTML="";
+    var t=$("b64In").value.trim();
+    if(!t.length){ setMsg(msg,"warn","مفيش حاجة في الإدخال."); return; }
+    try{
+      var s=DF.b64DecodeText(t);
+      out.textContent=s;
+      $("b64Size").textContent=DF.formatBytes(new Blob([s]).size);
+    }catch(e){ setMsg(msg,"bad",e.message); out.textContent=""; $("b64Size").textContent=""; }
+  });
+  $("b64Copy").addEventListener("click",function(){ copyText($("b64Out").textContent,this); });
+  $("b64Clear").addEventListener("click",function(){ $("b64In").value=""; $("b64Out").textContent=""; $("b64Msg").innerHTML=""; $("b64Size").textContent=""; });
+
+  var b64FileData="", b64FileName="";
+  function readFileAsBytes(file){
+    return new Promise(function(res,rej){
+      var r=new FileReader();
+      r.onload=function(){ res(new Uint8Array(r.result)); };
+      r.onerror=function(){ rej(r.error||new Error("مش قادر أقرا الملف")); };
+      r.readAsArrayBuffer(file);
+    });
+  }
+  function handleB64File(file){
+    if(!file) return;
+    var msg=$("b64Msg");
+    setMsg(msg,"warn","بقرا "+file.name+" ("+DF.formatBytes(file.size)+")…");
+    readFileAsBytes(file).then(function(bytes){
+      var s=DF.b64EncodeBytes(bytes,false);
+      b64FileData=s; b64FileName=file.name;
+      $("b64Fname").textContent=file.name+" · "+DF.formatBytes(file.size)+" → "+DF.formatBytes(s.length);
+      $("b64FileOut").textContent=s.slice(0,400)+(s.length>400?"\n…":""); 
+      $("b64FileOut").classList.remove("hidden");
+      $("b64FileCopy").classList.remove("hidden"); $("b64FileDown").classList.remove("hidden");
+      setMsg(msg,"ok","خلص: "+file.name+" → Base64 ("+s.length.toLocaleString("en-US")+" حرف).");
+    }).catch(function(e){ setMsg(msg,"bad","مش قادر أقرا الملف: "+(e.message||e)); });
+  }
+  $("b64Drop").addEventListener("click",function(){ $("b64File").click(); });
+  $("b64File").addEventListener("change",function(){ handleB64File(this.files[0]); });
+  ["dragenter","dragover"].forEach(function(ev){
+    $("b64Drop").addEventListener(ev,function(e){ e.preventDefault(); this.classList.add("over"); });
+  });
+  ["dragleave","drop"].forEach(function(ev){
+    $("b64Drop").addEventListener(ev,function(e){ e.preventDefault(); this.classList.remove("over"); });
+  });
+  $("b64Drop").addEventListener("drop",function(e){
+    if(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]) handleB64File(e.dataTransfer.files[0]);
+  });
+  $("b64FileCopy").addEventListener("click",function(){ copyText(b64FileData,this); });
+  $("b64FileDown").addEventListener("click",function(){
+    var blob=new Blob([b64FileData],{type:"text/plain"});
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob); a.download=(b64FileName||"file")+".base64.txt";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(a.href); },3000);
+  });
+  $("b64MakeFile").addEventListener("click",function(){
+    var msg=$("b64FileMsg"), raw=$("b64FileIn").value.trim();
+    msg.innerHTML="";
+    if(!raw){ setMsg(msg,"warn","الصق Base64 الأول."); return; }
+    var mime=$("b64Mime").value.trim()||"application/octet-stream", data=raw, name="file.bin";
+    var m=raw.match(/^data:([^;,]+)?(;base64)?,([\s\S]*)$/);
+    if(m){ if(m[1]) mime=m[1]; data=m[3]; }
+    try{
+      var bytes=DF.b64DecodeToBytes(data);
+      var blob=new Blob([bytes],{type:mime});
+      var a=document.createElement("a");
+      a.href=URL.createObjectURL(blob); a.download="decoded-"+Date.now()+"."+(mime.split("/")[1]||"bin").replace(/[^a-z0-9]/g,"");
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(a.href); },3000);
+      setMsg(msg,"ok","اتعمل ملف "+DF.formatBytes(bytes.length)+" ونزل.");
+    }catch(e){ setMsg(msg,"bad",e.message); }
+  });
+
+  /* ================= HASH ================= */
+  var hashFileBytes=null, hashFileName="";
+  function hashRows(pairs){
+    $("hashOut").innerHTML=pairs.map(function(p){
+      return '<div class="hashrow"><span class="alg">'+p[0]+'</span><span class="val">'+esc(p[1])+'</span>'+
+             '<button class="copy" data-copy="'+esc(p[1])+'">نسخ</button></div>';
+    }).join("");
+    qsa("#hashOut .copy").forEach(function(b){
+      b.addEventListener("click",function(){ copyText(b.dataset.copy,b); });
+    });
+  }
+  function runHash(){
+    var msg=$("hashMsg");
+    msg.innerHTML="";
+    var bytes, label;
+    if(hashFileBytes){ bytes=hashFileBytes; label=hashFileName; }
+    else {
+      var t=$("hashIn").value;
+      if(!t.length){ setMsg(msg,"warn","اكتب نص أو اختار ملف."); return; }
+      bytes=DF.utf8Bytes(t); label="نص ("+DF.formatBytes(bytes.length)+")";
+    }
+    var md5=DF.md5(bytes);
+    hashRows([["MD5",md5]]);
+    var jobs=[["SHA-1","SHA-1"],["SHA-256","SHA-256"],["SHA-512","SHA-512"]];
+    jobs.forEach(function(j){
+      DF.subtleDigest(j[1],bytes).then(function(hex){
+        var rows=qsa("#hashOut .hashrow").map(function(r){ return [r.querySelector(".alg").textContent, r.querySelector(".val").textContent]; });
+        rows.push([j[0],hex]);
+        var order=["MD5","SHA-1","SHA-256","SHA-512"];
+        rows.sort(function(a,b){ return order.indexOf(a[0])-order.indexOf(b[0]); });
+        hashRows(rows);
+      },function(err){ setMsg(msg,"bad",err.message); });
+    });
+    setMsg(msg,"ok","اتحسب على "+label+".");
+  }
+  $("hashGo").addEventListener("click",runHash);
+  $("hashFileBtn").addEventListener("click",function(){ $("hashFile").click(); });
+  $("hashFile").addEventListener("change",function(){
+    var f=this.files[0]; if(!f) return;
+    $("hashFileTag").textContent=f.name+" · "+DF.formatBytes(f.size);
+    readFileAsBytes(f).then(function(b){ hashFileBytes=b; hashFileName=f.name; runHash(); },
+      function(e){ setMsg($("hashMsg"),"bad","مش قادر أقرا الملف"); });
+  });
+  $("hashIn").addEventListener("input",function(){
+    if(this.value.length){ hashFileBytes=null; hashFileName=""; $("hashFileTag").textContent=""; }
+  });
+
+  /* ================= PASSWORD ================= */
+  function pwdOpt(){
+    return {
+      length:Number($("pwdLen").value),
+      upper:$("pwdUpper").checked, lower:$("pwdLower").checked,
+      digit:$("pwdDigit").checked, sym:$("pwdSym").checked,
+      noAmb:$("pwdNoAmb").checked
+    };
+  }
+  function makePassword(){
+    var o=pwdOpt(), msg=$("pwdMsg");
+    msg.innerHTML="";
+    var pw=DF.genPassword(o);
+    if(!pw){ setMsg(msg,"bad","اختار نوع واحد على الأقل."); $("pwdOut").textContent="—"; return; }
+    $("pwdOut").textContent=pw;
+    var bits=DF.entropyBits(pw.length,o);
+    var pct=Math.min(100,Math.round(bits/1.28));
+    var bar=$("pwdBar"); bar.style.width=pct+"%";
+    var label,bg;
+    if(bits<40){ label="ضعيفة"; bg="#f87171"; }
+    else if(bits<60){ label="متوسطة"; bg="#fbbf24"; }
+    else if(bits<80){ label="قوية"; bg="#34d399"; }
+    else { label="قوية جدًا"; bg="#22d3ee"; }
+    bar.style.background=bg;
+    $("pwdLabel").textContent=label+" · "+pw.length+" حرف";
+    $("pwdBits").textContent=bits+" بت إنتروبي";
+  }
+  $("pwdGo").addEventListener("click",makePassword);
+  $("pwdLen").addEventListener("input",function(){ $("pwdLenVal").textContent=this.value; makePassword(); });
+  ["pwdUpper","pwdLower","pwdDigit","pwdSym","pwdNoAmb"].forEach(function(id){
+    $(id).addEventListener("change",makePassword);
+  });
+  $("pwdCopy").addEventListener("click",function(){ copyText($("pwdOut").textContent,this); });
+
+  /* ================= UUID ================= */
+  function makeUuids(){
+    var n=Math.max(1,Math.min(200,Number($("uuidCount").value)||1)), list=[], i;
+    for(i=0;i<n;i++){
+      var u=DF.uuidV4();
+      if($("uuidUpper").checked) u=u.toUpperCase();
+      if($("uuidBraces").checked) u="{"+u+"}";
+      list.push(u);
+    }
+    $("uuidOut").textContent=list.join("\n");
+    $("uuidMsg").innerHTML="";
+  }
+  $("uuidGo").addEventListener("click",makeUuids);
+  $("uuidCopy").addEventListener("click",function(){ copyText($("uuidOut").textContent,this); });
+
+  /* ================= URL ================= */
+  function urlRun(dec){
+    var msg=$("urlMsg"), out=$("urlOut");
+    msg.innerHTML="";
+    var t=$("urlIn").value;
+    if(!t.length){ setMsg(msg,"warn","مفيش حاجة في الإدخال."); return; }
+    var full=$("urlMode").value==="full";
+    try{
+      out.textContent = dec
+        ? (full?decodeURI(t):decodeURIComponent(t))
+        : (full?encodeURI(t):encodeURIComponent(t));
+    }catch(e){ setMsg(msg,"bad","مش قادر أفك: "+e.message); }
+  }
+  $("urlEnc").addEventListener("click",function(){ urlRun(false); });
+  $("urlDec").addEventListener("click",function(){ urlRun(true); });
+  $("urlCopy").addEventListener("click",function(){ copyText($("urlOut").textContent,this); });
+  $("urlParse").addEventListener("click",function(){
+    var msg=$("urlMsg"), box=$("urlParseOut"), t=$("urlIn").value.trim();
+    msg.innerHTML=""; box.innerHTML="";
+    if(!t){ setMsg(msg,"warn","اكتب رابط الأول."); return; }
+    var u;
+    try{ u=new URL(t); }catch(e){ setMsg(msg,"bad","ده مش رابط كامل — لازم يبدأ بـ http:// أو https://"); return; }
+    var rows=[["scheme",u.protocol.replace(":","")],["host",u.hostname],["port",u.port||"—"],["path",u.pathname],["hash",u.hash||"—"]];
+    box.innerHTML='<table class="kv">'+rows.map(function(r){
+      return "<tr><td>"+esc(r[0])+"</td><td>"+esc(r[1])+"</td></tr>";
+    }).join("")+"</table>";
+    var params=Array.from(u.searchParams.entries());
+    if(params.length){
+      box.innerHTML+='<div class="hrow" style="margin-top:10px"><span class="t">الباراميترز ('+params.length+')</span></div><table class="kv">'+
+        params.map(function(p){ return "<tr><td>"+esc(p[0])+"</td><td>"+esc(p[1])+"</td></tr>"; }).join("")+"</table>";
+    } else {
+      box.innerHTML+='<p class="meta">مفيش باراميترز في الرابط.</p>';
+    }
+  });
+
+  /* ================= JWT ================= */
+  var jwtH="", jwtP="";
+  function fmtTime(sec){
+    var d=new Date(sec*1000);
+    return d.toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"});
+  }
+  $("jwtGo").addEventListener("click",function(){
+    var msg=$("jwtMsg"), t=$("jwtIn").value.trim();
+    msg.innerHTML=""; $("jwtHead").textContent=""; $("jwtPayload").textContent=""; $("jwtTimes").innerHTML="";
+    jwtH=""; jwtP="";
+    if(!t){ setMsg(msg,"warn","الصق التوكن الأول."); return; }
+    var parts=t.split(".");
+    if(parts.length<2){ setMsg(msg,"bad","التوكن لازم يكون 3 أجزاء بينهم نقط (header.payload.signature)."); return; }
+    var head,payload;
+    try{ head=JSON.parse(DF.b64DecodeText(parts[0])); }
+    catch(e){ setMsg(msg,"bad","الـ header مش JSON سليم."); return; }
+    try{ payload=JSON.parse(DF.b64DecodeText(parts[1])); }
+    catch(e){ setMsg(msg,"bad","الـ payload مش JSON سليم."); return; }
+    jwtH=JSON.stringify(head,null,2); jwtP=JSON.stringify(payload,null,2);
+    $("jwtHead").textContent=jwtH; $("jwtPayload").textContent=jwtP;
+    var rows=[], now=Math.floor(Date.now()/1000);
+    if(payload.exp){
+      var left=payload.exp-now;
+      rows.push(["exp", fmtTime(payload.exp)+" — "+(left>0? "ساري، فاضل "+humanDur(left) : "منتهي من "+humanDur(-left))]);
+    }
+    if(payload.iat) rows.push(["iat", fmtTime(payload.iat)+" — اتعمل من "+humanDur(now-payload.iat)]);
+    if(payload.nbf){
+      rows.push(["nbf", fmtTime(payload.nbf)+" — "+(payload.nbf<=now?"بدأ يشتغل":"لسه مش شغال، فاضل "+humanDur(payload.nbf-now))]);
+    }
+    if(payload.iss) rows.push(["iss", String(payload.iss)]);
+    if(payload.sub) rows.push(["sub", String(payload.sub)]);
+    if(payload.aud) rows.push(["aud", Array.isArray(payload.aud)?payload.aud.join(", "):String(payload.aud)]);
+    var status;
+    if(payload.exp && payload.exp<=now) status='<span class="pill r">منتهي</span>';
+    else if(payload.exp) status='<span class="pill g">ساري</span>';
+    else status='<span class="pill y">مفيش exp</span>';
+    $("jwtTimes").innerHTML='<div class="hrow" style="margin-top:12px"><span class="t">الحالة</span>'+status+'</div>'+
+      (rows.length?'<table class="kv">'+rows.map(function(r){ return "<tr><td>"+r[0]+"</td><td>"+esc(r[1])+"</td></tr>"; }).join("")+"</table>":"");
+    setMsg(msg,"ok","اتفك. التوقيع مش بيتحقق هنا — الفك مش دليل إن التوكن صحيح.");
+  });
+  function humanDur(s){
+    if(s<60) return Math.round(s)+" ثانية";
+    if(s<3600) return Math.round(s/60)+" دقيقة";
+    if(s<86400) return Math.round(s/3600)+" ساعة";
+    return Math.round(s/86400)+" يوم";
+  }
+  $("jwtCopyH").addEventListener("click",function(){ copyText(jwtH,this); });
+  $("jwtCopyP").addEventListener("click",function(){ copyText(jwtP,this); });
+  $("jwtClear").addEventListener("click",function(){
+    $("jwtIn").value=""; $("jwtHead").textContent=""; $("jwtPayload").textContent=""; $("jwtTimes").innerHTML=""; $("jwtMsg").innerHTML="";
+  });
+
+  /* ================= TIMESTAMP ================= */
+  var tsText="";
+  function tsRun(){
+    var msg=$("tsMsg"), out=$("tsOut");
+    msg.innerHTML=""; out.innerHTML="";
+    var p=DF.parseTimestamp($("tsIn").value);
+    if(p.error){ setMsg(msg,"bad",p.error); return; }
+    var d=new Date(p.ms);
+    if(isNaN(d.getTime())){ setMsg(msg,"bad","التاريخ خارج النطاق اللي المتصفح يعرفه."); return; }
+    var tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"local";
+    var rows=[
+      ["Unix (ثواني)", String(Math.floor(p.ms/1000))],
+      ["Unix (مللي)", String(p.ms)],
+      ["ISO (UTC)", d.toISOString()],
+      ["محلي", d.toLocaleString("ar-EG",{dateStyle:"full",timeStyle:"medium"})],
+      ["UTC", d.toUTCString()],
+      ["المنطقة", tz],
+      ["اليوم", d.toLocaleDateString("ar-EG",{weekday:"long"})],
+      ["من دلوقتي", DF.relative(p.ms)]
+    ];
+    out.innerHTML=rows.map(function(r){ return "<tr><td>"+esc(r[0])+"</td><td>"+esc(r[1])+"</td></tr>"; }).join("");
+    tsText=rows.map(function(r){ return r[0]+": "+r[1]; }).join("\n");
+    var note = p.unit==="ms"?"اتقري كمللي ثواني":(p.unit==="s"?"اتقري كـ Unix بالثواني":"اتقري كتاريخ مكتوب");
+    setMsg(msg,"ok",note);
+  }
+  $("tsGo").addEventListener("click",tsRun);
+  $("tsNow").addEventListener("click",function(){ $("tsIn").value=String(Math.floor(Date.now()/1000)); tsRun(); });
+  $("tsCopy").addEventListener("click",function(){ copyText(tsText,this); });
+  $("tsIn").addEventListener("keydown",function(e){ if(e.key==="Enter") tsRun(); });
+
+  /* ================= DIFF ================= */
+  $("diffGo").addEventListener("click",function(){
+    var msg=$("diffMsg"), box=$("diffOut"), stats=$("diffStats");
+    msg.innerHTML=""; box.innerHTML=""; stats.innerHTML="";
+    var a=$("diffA").value, b=$("diffB").value;
+    if(!a&&!b){ setMsg(msg,"warn","مفيش نص في الاتجاهين."); return; }
+    var al=DF.splitLines(a).length, bl=DF.splitLines(b).length;
+    if(al*bl>4000000){ setMsg(msg,"bad","النصين كبار أوي للمقارنة على الموبايل ("+al+" × "+bl+" سطر). قسّمهم."); return; }
+    var r=DF.diffLines(a,b,$("diffIgnoreCase").checked);
+    var n1=1,n2=1,html="";
+    r.rows.forEach(function(row){
+      var cls=row.t==="add"?"add":(row.t==="del"?"del":"eq");
+      var sign=row.t==="add"?"+":(row.t==="del"?"−":" ");
+      var numA=row.t==="add"?"":n1, numB=row.t==="del"?"":n2;
+      html+='<div class="dline '+cls+'"><span class="n">'+(numA||numB||"")+'</span><span class="s">'+sign+'</span><span>'+esc(row.s===""?" ":(row.s))+"</span></div>";
+      if(row.t!=="add") n1++;
+      if(row.t!=="del") n2++;
+    });
+    box.innerHTML=html;
+    stats.innerHTML='<span class="pill g">+'+r.added+'</span> <span class="pill r">−'+r.removed+'</span> <span class="pill">='+r.same+'</span>';
+    if(!r.added&&!r.removed) setMsg(msg,"ok","النصين زي بعض بالظبط.");
+  });
+  $("diffClear").addEventListener("click",function(){
+    $("diffA").value=""; $("diffB").value=""; $("diffOut").innerHTML=""; $("diffStats").innerHTML=""; $("diffMsg").innerHTML="";
+  });
+
+  /* ================= HTML ENTITIES ================= */
+  $("htmlEnc").addEventListener("click",function(){
+    $("htmlMsg").innerHTML="";
+    $("htmlOut").textContent=DF.htmlEncode($("htmlIn").value);
+  });
+  $("htmlDec").addEventListener("click",function(){
+    $("htmlMsg").innerHTML="";
+    $("htmlOut").textContent=DF.htmlDecode($("htmlIn").value);
+  });
+  $("htmlCopy").addEventListener("click",function(){ copyText($("htmlOut").textContent,this); });
+
+  /* first paint of password + uuid so the panels are never empty */
+  makePassword();
+  makeUuids();
+  $("tsIn").value=String(Math.floor(Date.now()/1000));
+})();
+</script>
+</body>
+</html>
