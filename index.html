@@ -834,6 +834,20 @@ if(typeof module!=="undefined") module.exports=DF;
     }
   }
 
+  /* keep big results out of the DOM: the copy button still gets the whole thing */
+  var FULL={};
+  function showOut(el,text){
+    FULL[el.id]=text;
+    if(text.length>20000){
+      el.textContent=text.slice(0,20000)+"\n\n… العرض اتقص عند 20,000 حرف. زرار النسخ بياخد النص كله ("+text.length.toLocaleString("en-US")+" حرف).";
+    } else {
+      el.textContent=text;
+    }
+  }
+  function copyOut(id,btn){
+    copyText(FULL[id]!==undefined?FULL[id]:($(id).textContent||""),btn);
+  }
+
   /* ---- navigation ---- */
   var cards=qsa(".tcard");
   var current="json";
@@ -902,7 +916,7 @@ if(typeof module!=="undefined") module.exports=DF;
       return;
     }
     var s=mode==="min"?JSON.stringify(val):JSON.stringify(val,null,jsonIndentVal());
-    out.textContent=s;
+    showOut(out,s);
     setMsg(msg,"ok","JSON سليم ✓");
     meta.textContent=describe(val)+" · "+s.length.toLocaleString("en-US")+" حرف · "+(new Blob([s]).size).toLocaleString("en-US")+" بايت";
   }
@@ -915,7 +929,7 @@ if(typeof module!=="undefined") module.exports=DF;
   $("jsonFmt").addEventListener("click",function(){ jsonRun("fmt"); });
   $("jsonMin").addEventListener("click",function(){ jsonRun("min"); });
   $("jsonVal").addEventListener("click",function(){ jsonRun("validate"); });
-  $("jsonCopy").addEventListener("click",function(){ copyText($("jsonOut").textContent,this); });
+  $("jsonCopy").addEventListener("click",function(){ copyOut("jsonOut",this); });
   $("jsonCopyIn").addEventListener("click",function(){ copyText($("jsonIn").value,this); });
   $("jsonClear").addEventListener("click",function(){ $("jsonIn").value=""; $("jsonOut").textContent=""; $("jsonMeta").textContent=""; $("jsonMsg").innerHTML=""; });
 
@@ -926,7 +940,7 @@ if(typeof module!=="undefined") module.exports=DF;
     var t=$("b64In").value;
     if(!t.length){ setMsg(msg,"warn","مفيش حاجة في الإدخال."); return; }
     var s=DF.b64EncodeText(t,$("b64UrlSafe").checked);
-    out.textContent=s;
+    showOut(out,s);
     $("b64Size").textContent=DF.formatBytes(new Blob([s]).size)+" · "+s.length+" حرف";
   });
   $("b64Dec").addEventListener("click",function(){
@@ -936,11 +950,11 @@ if(typeof module!=="undefined") module.exports=DF;
     if(!t.length){ setMsg(msg,"warn","مفيش حاجة في الإدخال."); return; }
     try{
       var s=DF.b64DecodeText(t);
-      out.textContent=s;
+      showOut(out,s);
       $("b64Size").textContent=DF.formatBytes(new Blob([s]).size);
     }catch(e){ setMsg(msg,"bad",e.message); out.textContent=""; $("b64Size").textContent=""; }
   });
-  $("b64Copy").addEventListener("click",function(){ copyText($("b64Out").textContent,this); });
+  $("b64Copy").addEventListener("click",function(){ copyOut("b64Out",this); });
   $("b64Clear").addEventListener("click",function(){ $("b64In").value=""; $("b64Out").textContent=""; $("b64Msg").innerHTML=""; $("b64Size").textContent=""; });
 
   var b64FileData="", b64FileName="";
@@ -1093,11 +1107,11 @@ if(typeof module!=="undefined") module.exports=DF;
       if($("uuidBraces").checked) u="{"+u+"}";
       list.push(u);
     }
-    $("uuidOut").textContent=list.join("\n");
+    showOut($("uuidOut"),list.join("\n"));
     $("uuidMsg").innerHTML="";
   }
   $("uuidGo").addEventListener("click",makeUuids);
-  $("uuidCopy").addEventListener("click",function(){ copyText($("uuidOut").textContent,this); });
+  $("uuidCopy").addEventListener("click",function(){ copyOut("uuidOut",this); });
 
   /* ================= URL ================= */
   function urlRun(dec){
@@ -1107,14 +1121,14 @@ if(typeof module!=="undefined") module.exports=DF;
     if(!t.length){ setMsg(msg,"warn","مفيش حاجة في الإدخال."); return; }
     var full=$("urlMode").value==="full";
     try{
-      out.textContent = dec
+      showOut(out, dec
         ? (full?decodeURI(t):decodeURIComponent(t))
-        : (full?encodeURI(t):encodeURIComponent(t));
+        : (full?encodeURI(t):encodeURIComponent(t)));
     }catch(e){ setMsg(msg,"bad","مش قادر أفك: "+e.message); }
   }
   $("urlEnc").addEventListener("click",function(){ urlRun(false); });
   $("urlDec").addEventListener("click",function(){ urlRun(true); });
-  $("urlCopy").addEventListener("click",function(){ copyText($("urlOut").textContent,this); });
+  $("urlCopy").addEventListener("click",function(){ copyOut("urlOut",this); });
   $("urlParse").addEventListener("click",function(){
     var msg=$("urlMsg"), box=$("urlParseOut"), t=$("urlIn").value.trim();
     msg.innerHTML=""; box.innerHTML="";
@@ -1153,7 +1167,7 @@ if(typeof module!=="undefined") module.exports=DF;
     try{ payload=JSON.parse(DF.b64DecodeText(parts[1])); }
     catch(e){ setMsg(msg,"bad","الـ payload مش JSON سليم."); return; }
     jwtH=JSON.stringify(head,null,2); jwtP=JSON.stringify(payload,null,2);
-    $("jwtHead").textContent=jwtH; $("jwtPayload").textContent=jwtP;
+    showOut($("jwtHead"),jwtH); showOut($("jwtPayload"),jwtP);
     var rows=[], now=Math.floor(Date.now()/1000);
     if(payload.exp){
       var left=payload.exp-now;
@@ -1180,8 +1194,8 @@ if(typeof module!=="undefined") module.exports=DF;
     if(s<86400) return Math.round(s/3600)+" ساعة";
     return Math.round(s/86400)+" يوم";
   }
-  $("jwtCopyH").addEventListener("click",function(){ copyText(jwtH,this); });
-  $("jwtCopyP").addEventListener("click",function(){ copyText(jwtP,this); });
+  $("jwtCopyH").addEventListener("click",function(){ copyOut("jwtHead",this); });
+  $("jwtCopyP").addEventListener("click",function(){ copyOut("jwtPayload",this); });
   $("jwtClear").addEventListener("click",function(){
     $("jwtIn").value=""; $("jwtHead").textContent=""; $("jwtPayload").textContent=""; $("jwtTimes").innerHTML=""; $("jwtMsg").innerHTML="";
   });
@@ -1225,8 +1239,9 @@ if(typeof module!=="undefined") module.exports=DF;
     var al=DF.splitLines(a).length, bl=DF.splitLines(b).length;
     if(al*bl>4000000){ setMsg(msg,"bad","النصين كبار أوي للمقارنة على الموبايل ("+al+" × "+bl+" سطر). قسّمهم."); return; }
     var r=DF.diffLines(a,b,$("diffIgnoreCase").checked);
-    var n1=1,n2=1,html="";
+    var n1=1,n2=1,html="",rendered=0,cap=2000;
     r.rows.forEach(function(row){
+      if(rendered++>=cap) return;
       var cls=row.t==="add"?"add":(row.t==="del"?"del":"eq");
       var sign=row.t==="add"?"+":(row.t==="del"?"−":" ");
       var numA=row.t==="add"?"":n1, numB=row.t==="del"?"":n2;
@@ -1235,6 +1250,7 @@ if(typeof module!=="undefined") module.exports=DF;
       if(row.t!=="del") n2++;
     });
     box.innerHTML=html;
+    if(r.rows.length>cap){ setMsg(msg,"warn","العرض واقف عند "+cap+" سطر من "+r.rows.length+" — الأرقام تحت كاملة."); }
     stats.innerHTML='<span class="pill g">+'+r.added+'</span> <span class="pill r">−'+r.removed+'</span> <span class="pill">='+r.same+'</span>';
     if(!r.added&&!r.removed) setMsg(msg,"ok","النصين زي بعض بالظبط.");
   });
@@ -1245,13 +1261,13 @@ if(typeof module!=="undefined") module.exports=DF;
   /* ================= HTML ENTITIES ================= */
   $("htmlEnc").addEventListener("click",function(){
     $("htmlMsg").innerHTML="";
-    $("htmlOut").textContent=DF.htmlEncode($("htmlIn").value);
+    showOut($("htmlOut"),DF.htmlEncode($("htmlIn").value));
   });
   $("htmlDec").addEventListener("click",function(){
     $("htmlMsg").innerHTML="";
-    $("htmlOut").textContent=DF.htmlDecode($("htmlIn").value);
+    showOut($("htmlOut"),DF.htmlDecode($("htmlIn").value));
   });
-  $("htmlCopy").addEventListener("click",function(){ copyText($("htmlOut").textContent,this); });
+  $("htmlCopy").addEventListener("click",function(){ copyOut("htmlOut",this); });
 
   /* offline: cache the page so it opens without a network */
   if("serviceWorker" in navigator){
