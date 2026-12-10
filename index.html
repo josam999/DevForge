@@ -764,6 +764,15 @@ var DF = (function(){
        date came out as 2:00 AM in Cairo here but as midnight when it was
        typed with a time; both mean the local day the person typed */
     if(/^\d{4}-\d{2}-\d{2}$/.test(s)) s=s+"T00:00:00";
+    /* 18/02/2026 is how a date is usually written here, but the browser reads
+       slashes as US month-first and refuses it because 18 is not a month. When
+       the first number cannot be a month it can only be a day, so read it that
+       way; a date that is still ambiguous is left to the browser as before. */
+    var dm=/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})(?:[ T,]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/.exec(s);
+    if(dm && +dm[1]>12 && +dm[2]>=1 && +dm[2]<=12){
+      var dl=new Date(+dm[3],+dm[2]-1,+dm[1],+(dm[4]||0),+(dm[5]||0),+(dm[6]||0));
+      if(!isNaN(dl.getTime()) && dl.getDate()===+dm[1]) return {ms:dl.getTime(), unit:"date"};
+    }
     var t=Date.parse(s);
     if(isNaN(t)) t=Date.parse(s.replace(" ","T"));
     if(isNaN(t)) return {error:"مش عارف أقرا التاريخ ده"};
