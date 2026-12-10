@@ -572,15 +572,15 @@ var DF = (function(){
       if(text[i]==="}"){ i++; return o; }
       for(;;){
         ws();
-        if(i>=n) bad(i,"ناقص قوس } في الآخر");
+        if(i>=n) bad(i,"ناقص قوس «}» في الآخر");
         if(text[i]!=="\"") bad(i,"المفتاح لازم يكون بين علامات تنصيص");
         var k=str(); ws();
-        if(text[i]!==":") bad(i,"ناقص نقطتين : بعد المفتاح");
+        if(text[i]!==":") bad(i,"ناقص نقطتين «:» بعد المفتاح");
         i++; o[k]=val(); ws();
-        if(text[i]===","){ i++; ws(); if(text[i]==="}") bad(i,"فاصلة زيادة قبل }"); continue; }
+        if(text[i]===","){ i++; ws(); if(text[i]==="}") bad(i,"فاصلة زيادة قبل «}»"); continue; }
         if(text[i]==="}"){ i++; return o; }
-        if(i>=n) bad(i,"ناقص قوس } في الآخر");
-        bad(i,"ناقص فاصلة أو قوس }");
+        if(i>=n) bad(i,"ناقص قوس «}» في الآخر");
+        bad(i,"ناقص فاصلة أو قوس «}»");
       }
     }
     function arr(){
@@ -588,10 +588,10 @@ var DF = (function(){
       if(text[i]==="]"){ i++; return a; }
       for(;;){
         a.push(val()); ws();
-        if(text[i]===","){ i++; ws(); if(text[i]==="]") bad(i,"فاصلة زيادة قبل ]"); continue; }
+        if(text[i]===","){ i++; ws(); if(text[i]==="]") bad(i,"فاصلة زيادة قبل «]»"); continue; }
         if(text[i]==="]"){ i++; return a; }
-        if(i>=n) bad(i,"ناقص قوس ] في الآخر");
-        bad(i,"ناقص فاصلة أو قوس ]");
+        if(i>=n) bad(i,"ناقص قوس «]» في الآخر");
+        bad(i,"ناقص فاصلة أو قوس «]»");
       }
     }
     function str(){
