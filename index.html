@@ -1249,6 +1249,13 @@ if(typeof module!=="undefined") module.exports=DF;
   });
   $("htmlCopy").addEventListener("click",function(){ copyText($("htmlOut").textContent,this); });
 
+  /* offline: cache the page so it opens without a network */
+  if("serviceWorker" in navigator){
+    window.addEventListener("load",function(){
+      navigator.serviceWorker.register("sw.js").catch(function(){});
+    });
+  }
+
   /* first paint of password + uuid so the panels are never empty */
   makePassword();
   makeUuids();
