@@ -768,13 +768,20 @@ var DF = (function(){
   function relative(ms){
     var d=ms-Date.now(), a=Math.abs(d);
     var mins=Math.round(a/60000), hrs=Math.round(a/3600000), days=Math.round(a/86400000);
+    /* one and two take the Arabic forms a person would say, not "1 دقيقة" or
+       "1.0 سنة" with a decimal point in it */
+    function say(n,single,dual,plural){
+      if(n<=1) return single;
+      if(n===2) return dual;
+      return n+" "+plural;
+    }
     var txt;
     if(a<45000) txt="ثواني";
-    else if(a<5400000) txt=mins+" دقيقة";
-    else if(a<79200000) txt=hrs+" ساعة";
-    else if(a<2592000000) txt=days+" يوم";
-    else if(a<31536000000) txt=Math.round(days/30)+" شهر";
-    else txt=(days/365).toFixed(1)+" سنة";
+    else if(a<5400000) txt=say(mins,"دقيقة","دقيقتين","دقيقة");
+    else if(a<79200000) txt=say(hrs,"ساعة","ساعتين","ساعة");
+    else if(a<2592000000) txt=say(days,"يوم","يومين","يوم");
+    else if(a<31536000000) txt=say(Math.round(days/30),"شهر","شهرين","شهر");
+    else txt=say(Math.round(days/365),"سنة","سنتين","سنة");
     return d>=0? "بعد "+txt : "من "+txt;
   }
 
