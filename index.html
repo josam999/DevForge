@@ -939,7 +939,7 @@ if(typeof module!=="undefined") module.exports=DF;
   $("jsonVal").addEventListener("click",function(){ jsonRun("validate"); });
   $("jsonCopy").addEventListener("click",function(){ copyOut("jsonOut",this); });
   $("jsonCopyIn").addEventListener("click",function(){ copyText($("jsonIn").value,this); });
-  $("jsonClear").addEventListener("click",function(){ $("jsonIn").value=""; $("jsonOut").textContent=""; $("jsonMeta").textContent=""; $("jsonMsg").innerHTML=""; });
+  $("jsonClear").addEventListener("click",function(){ $("jsonIn").value=""; $("jsonOut").textContent=""; $("jsonMeta").textContent=""; $("jsonMsg").innerHTML=""; FULL["jsonOut"]=""; });
 
   /* ================= BASE64 ================= */
   $("b64Enc").addEventListener("click",function(){
@@ -963,7 +963,7 @@ if(typeof module!=="undefined") module.exports=DF;
     }catch(e){ setMsg(msg,"bad",e.message); out.textContent=""; $("b64Size").textContent=""; }
   });
   $("b64Copy").addEventListener("click",function(){ copyOut("b64Out",this); });
-  $("b64Clear").addEventListener("click",function(){ $("b64In").value=""; $("b64Out").textContent=""; $("b64Msg").innerHTML=""; $("b64Size").textContent=""; });
+  $("b64Clear").addEventListener("click",function(){ $("b64In").value=""; $("b64Out").textContent=""; $("b64Msg").innerHTML=""; $("b64Size").textContent=""; FULL["b64Out"]=""; });
 
   var b64FileData="", b64FileName="";
   function readFileAsBytes(file){
@@ -1205,7 +1205,7 @@ if(typeof module!=="undefined") module.exports=DF;
   $("jwtCopyH").addEventListener("click",function(){ copyOut("jwtHead",this); });
   $("jwtCopyP").addEventListener("click",function(){ copyOut("jwtPayload",this); });
   $("jwtClear").addEventListener("click",function(){
-    $("jwtIn").value=""; $("jwtHead").textContent=""; $("jwtPayload").textContent=""; $("jwtTimes").innerHTML=""; $("jwtMsg").innerHTML="";
+    $("jwtIn").value=""; $("jwtHead").textContent=""; $("jwtPayload").textContent=""; $("jwtTimes").innerHTML=""; $("jwtMsg").innerHTML=""; FULL["jwtHead"]=""; FULL["jwtPayload"]="";
   });
 
   /* ================= TIMESTAMP ================= */
