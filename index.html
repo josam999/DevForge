@@ -760,6 +760,10 @@ var DF = (function(){
       else { ms=num*1000; unit="s"; }
       return {ms:Math.round(ms), unit:unit};
     }
+    /* a bare YYYY-MM-DD is read by the browser as UTC midnight, so the same
+       date came out as 2:00 AM in Cairo here but as midnight when it was
+       typed with a time; both mean the local day the person typed */
+    if(/^\d{4}-\d{2}-\d{2}$/.test(s)) s=s+"T00:00:00";
     var t=Date.parse(s);
     if(isNaN(t)) t=Date.parse(s.replace(" ","T"));
     if(isNaN(t)) return {error:"مش عارف أقرا التاريخ ده"};
