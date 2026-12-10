@@ -773,6 +773,14 @@ var DF = (function(){
       var dl=new Date(+dm[3],+dm[2]-1,+dm[1],+(dm[4]||0),+(dm[5]||0),+(dm[6]||0));
       if(!isNaN(dl.getTime()) && dl.getDate()===+dm[1]) return {ms:dl.getTime(), unit:"date"};
     }
+    /* 2026-02-30 is not a day that exists, but the browser rolls it forward to
+       2 March and hands back a plausible timestamp, so the shape is checked
+       before the browser sees it */
+    var iso=/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/.exec(s);
+    if(iso){
+      var iy=+iso[1], im=+iso[2], idd=+iso[3];
+      if(im<1||im>12||idd<1||idd>new Date(iy,im,0).getDate()) return {error:"التاريخ ده مش موجود في التقويم"};
+    }
     var t=Date.parse(s);
     if(isNaN(t)) t=Date.parse(s.replace(" ","T"));
     if(isNaN(t)) return {error:"مش عارف أقرا التاريخ ده"};
@@ -1232,10 +1240,18 @@ if(typeof module!=="undefined") module.exports=DF;
     setMsg(msg,"ok","اتفك. التوقيع مش بيتحقق هنا — الفك مش دليل إن التوكن صحيح.");
   });
   function humanDur(s){
-    if(s<60) return Math.round(s)+" ثانية";
-    if(s<3600) return Math.round(s/60)+" دقيقة";
-    if(s<86400) return Math.round(s/3600)+" ساعة";
-    return Math.round(s/86400)+" يوم";
+    /* same counting rule as relative(): one and two take their own forms, three
+       to ten take the plural, eleven and up go back to the singular */
+    function say(n,single,dual,plural){
+      if(n<=1) return single;
+      if(n===2) return dual;
+      if(n<=10) return n+" "+plural;
+      return n+" "+single;
+    }
+    if(s<60) return say(Math.round(s),"ثانية","ثانيتين","ثواني");
+    if(s<3600) return say(Math.round(s/60),"دقيقة","دقيقتين","دقائق");
+    if(s<86400) return say(Math.round(s/3600),"ساعة","ساعتين","ساعات");
+    return say(Math.round(s/86400),"يوم","يومين","أيام");
   }
   $("jwtCopyH").addEventListener("click",function(){ copyOut("jwtHead",this); });
   $("jwtCopyP").addEventListener("click",function(){ copyOut("jwtPayload",this); });
