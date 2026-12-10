@@ -30,7 +30,9 @@ body{
 }
 a{color:var(--acc)}
 .wrap{max-width:1080px;margin:0 auto;padding:0 14px}
-header.top{display:flex;align-items:center;gap:12px;padding:18px 0 10px;flex-wrap:wrap}
+header.top{display:flex;align-items:flex-start;gap:10px;padding:18px 0 10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 auto}
+.titles{min-width:0}
 .mark{
   width:52px;height:52px;border-radius:15px;flex:0 0 auto;display:grid;place-items:center;
   background:linear-gradient(145deg,#c4b5fd,var(--acc) 45%,var(--acc2));
@@ -162,12 +164,14 @@ footer a{color:var(--dim)}
 <body>
 <div class="wrap">
 <header class="top">
-  <div class="mark" aria-hidden="true">
-    <svg viewBox="0 0 24 24" fill="none" stroke="#0b0f14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6 3 12l6 6M15 6l6 6-6 6"/></svg>
-  </div>
-  <div>
-    <h1><span class="en">Dev Forge</span></h1>
-    <p class="tagline"><b>أدوات المطوّر</b> — كلها في المتصفح، من غير رفع ومن غير حساب</p>
+  <div class="brand">
+    <div class="mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#0b0f14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6 3 12l6 6M15 6l6 6-6 6"/></svg>
+    </div>
+    <div class="titles">
+      <h1><span class="en">Dev Forge</span></h1>
+      <p class="tagline"><b>أدوات المطوّر</b> — كلها في المتصفح، من غير رفع ومن غير حساب</p>
+    </div>
   </div>
   <div class="badges">
     <span class="badge on" id="offlineBadge">شغال أوفلاين</span>
@@ -176,7 +180,7 @@ footer a{color:var(--dim)}
 </header>
 
 <div class="searchrow">
-  <input class="search" id="search" type="search" placeholder="دوّر على أداة… (json, base64, jwt)" aria-label="بحث في الأدوات">
+  <input class="search" id="search" type="search" placeholder="دوّر على أداة…" aria-label="بحث في الأدوات">
 </div>
 
 <nav class="grid" id="grid" aria-label="الأدوات">
