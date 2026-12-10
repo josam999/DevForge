@@ -6,6 +6,8 @@
 <title>Dev Forge — أدوات المطوّر في المتصفح</title>
 <meta name="description" content="أدوات مطوّر مجانية تشتغل في المتصفح: JSON، Base64، هاش، مولّد كلمات سر، UUID، URL، JWT، تحويل التاريخ، ومقارنة نصين. مفيش حساب ومفيش رفع.">
 <meta name="theme-color" content="#0b0f14">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://josam999.github.io/DevForge/">
 <link rel="canonical" href="https://josam999.github.io/DevForge/">
@@ -76,7 +78,7 @@ h1 .en{font-family:var(--mono);font-weight:700}
 .tcard .ic{width:34px;height:34px;border-radius:10px;flex:0 0 auto;display:grid;place-items:center;background:rgba(167,139,250,.13);color:var(--acc)}
 .tcard .ic svg{width:19px;height:19px}
 .tcard .nm{display:block;font-size:14px;font-weight:700;line-height:1.25}
-.tcard .sub{display:block;font-size:11px;color:var(--dim2);font-family:var(--mono);direction:ltr;text-align:start}
+.tcard .sub{display:block;font-size:11px;color:var(--dim);font-family:var(--mono);direction:ltr;text-align:start}
 .hidden{display:none!important}
 main{margin-top:16px}
 .panel{
@@ -336,7 +338,7 @@ footer a{color:var(--dim)}
     <h2>UUID <span class="en">v4</span></h2>
     <p class="hint">معرّفات عشوائية آمنة، بالعدد اللي تحتاجه، جاهزة للنسخ.</p>
     <div class="row">
-      <input type="number" id="uuidCount" value="5" min="1" max="200" style="max-width:110px" aria-label="العدد">
+      <input type="text" id="uuidCount" inputmode="numeric" value="5" style="max-width:110px" aria-label="العدد">
       <label class="badge" style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="uuidUpper" style="width:15px;height:15px"> حروف كبيرة</label>
       <label class="badge" style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="uuidBraces" style="width:15px;height:15px"> بين أقواس</label>
       <button class="btn primary" id="uuidGo">اعمل</button>
@@ -1111,7 +1113,10 @@ if(typeof module!=="undefined") module.exports=DF;
 
   /* ================= UUID ================= */
   function makeUuids(){
-    var n=Math.max(1,Math.min(200,Number($("uuidCount").value)||1)), list=[], i;
+    /* Arabic-Indic digits (١٢٣) are what an Arabic phone keyboard types; a number
+       input threw them away and the count silently fell back to 1. */
+    var raw=String($("uuidCount").value||"").replace(/[\u0660-\u0669\u06F0-\u06F9]/g,function(ch){var c=ch.charCodeAt(0);return String(c>=(0x06F0)?c-0x06F0:c-0x0660);}).replace(/[^\d]/g,"");
+    var n=Math.max(1,Math.min(200,parseInt(raw,10)||1)), list=[], i;
     for(i=0;i<n;i++){
       var u=DF.uuidV4();
       if($("uuidUpper").checked) u=u.toUpperCase();
