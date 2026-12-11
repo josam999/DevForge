@@ -973,7 +973,7 @@ if(typeof module!=="undefined") module.exports=DF;
     out.style.color="";
     if(mode==="validate"){
       setMsg(msg,"ok","JSON سليم ✓");
-      out.textContent="صح: "+describe(val);
+      showOut(out,"صح: "+describe(val));
       meta.textContent="مفيش أخطاء.";
       return;
     }
@@ -1014,7 +1014,7 @@ if(typeof module!=="undefined") module.exports=DF;
       var s=DF.b64DecodeText(t);
       showOut(out,s);
       $("b64Size").textContent=DF.formatBytes(new Blob([s]).size);
-    }catch(e){ setMsg(msg,"bad",e.message); out.textContent=""; $("b64Size").textContent=""; }
+    }catch(e){ setMsg(msg,"bad",e.message); clearOut(out); $("b64Size").textContent=""; }
   });
   $("b64Copy").addEventListener("click",function(){ copyOut("b64Out",this); });
   $("b64Clear").addEventListener("click",function(){ $("b64In").value=""; $("b64Out").textContent=""; $("b64Msg").innerHTML=""; $("b64Size").textContent=""; FULL["b64Out"]=""; });
@@ -1139,8 +1139,8 @@ if(typeof module!=="undefined") module.exports=DF;
     var o=pwdOpt(), msg=$("pwdMsg");
     msg.innerHTML="";
     var pw=DF.genPassword(o);
-    if(!pw){ setMsg(msg,"bad","اختار نوع واحد على الأقل."); $("pwdOut").textContent="—"; return; }
-    $("pwdOut").textContent=pw;
+    if(!pw){ setMsg(msg,"bad","اختار نوع واحد على الأقل."); clearOut($("pwdOut")); $("pwdOut").textContent="—"; return; }
+    showOut($("pwdOut"),pw);
     var bits=DF.entropyBits(pw.length,o);
     var pct=Math.min(100,Math.round(bits/1.28));
     var bar=$("pwdBar"); bar.style.width=pct+"%";
@@ -1158,7 +1158,7 @@ if(typeof module!=="undefined") module.exports=DF;
   ["pwdUpper","pwdLower","pwdDigit","pwdSym","pwdNoAmb"].forEach(function(id){
     $(id).addEventListener("change",makePassword);
   });
-  $("pwdCopy").addEventListener("click",function(){ copyText($("pwdOut").textContent,this); });
+  $("pwdCopy").addEventListener("click",function(){ copyOut("pwdOut",this); });
 
   /* ================= UUID ================= */
   function makeUuids(){
@@ -1189,7 +1189,7 @@ if(typeof module!=="undefined") module.exports=DF;
       showOut(out, dec
         ? (full?decodeURI(t):decodeURIComponent(t))
         : (full?encodeURI(t):encodeURIComponent(t)));
-    }catch(e){ setMsg(msg,"bad","مش قادر أفك: "+e.message); }
+    }catch(e){ clearOut(out); setMsg(msg,"bad","مش قادر أفك: "+e.message); }
   }
   $("urlEnc").addEventListener("click",function(){ urlRun(false); });
   $("urlDec").addEventListener("click",function(){ urlRun(true); });
@@ -1221,7 +1221,7 @@ if(typeof module!=="undefined") module.exports=DF;
   }
   $("jwtGo").addEventListener("click",function(){
     var msg=$("jwtMsg"), t=$("jwtIn").value.trim();
-    msg.innerHTML=""; $("jwtHead").textContent=""; $("jwtPayload").textContent=""; $("jwtTimes").innerHTML="";
+    msg.innerHTML=""; clearOut($("jwtHead")); clearOut($("jwtPayload")); $("jwtTimes").innerHTML="";
     jwtH=""; jwtP="";
     if(!t){ setMsg(msg,"warn","الصق التوكن الأول."); return; }
     var parts=t.split(".");
