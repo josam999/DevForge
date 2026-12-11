@@ -895,6 +895,9 @@ if(typeof module!=="undefined") module.exports=DF;
   function copyOut(id,btn){
     copyText(FULL[id]!==undefined?FULL[id]:($(id).textContent||""),btn);
   }
+  /* an empty input must not leave the last result on screen: the output and the
+     full text behind the copy button both go, or someone copies the old hash */
+  function clearOut(el){ FULL[el.id]=""; el.textContent=""; }
 
   /* ---- navigation ---- */
   var cards=qsa(".tcard");
@@ -986,7 +989,7 @@ if(typeof module!=="undefined") module.exports=DF;
     var msg=$("b64Msg"), out=$("b64Out");
     msg.innerHTML="";
     var t=$("b64In").value;
-    if(!t.length){ setMsg(msg,"warn","مفيش حاجة في الإدخال."); return; }
+    if(!t.length){ clearOut(out); $("b64Size").textContent=""; setMsg(msg,"warn","مفيش حاجة في الإدخال."); return; }
     var s=DF.b64EncodeText(t,$("b64UrlSafe").checked);
     showOut(out,s);
     $("b64Size").textContent=DF.formatBytes(new Blob([s]).size)+" · "+s.length+" حرف";
@@ -995,7 +998,7 @@ if(typeof module!=="undefined") module.exports=DF;
     var msg=$("b64Msg"), out=$("b64Out");
     msg.innerHTML="";
     var t=$("b64In").value.trim();
-    if(!t.length){ setMsg(msg,"warn","مفيش حاجة في الإدخال."); return; }
+    if(!t.length){ clearOut(out); $("b64Size").textContent=""; setMsg(msg,"warn","مفيش حاجة في الإدخال."); return; }
     try{
       var s=DF.b64DecodeText(t);
       showOut(out,s);
@@ -1083,7 +1086,7 @@ if(typeof module!=="undefined") module.exports=DF;
     if(hashFileBytes){ bytes=hashFileBytes; label=hashFileName; }
     else {
       var t=$("hashIn").value;
-      if(!t.length){ setMsg(msg,"warn","اكتب نص أو اختار ملف."); return; }
+      if(!t.length){ $("hashOut").innerHTML=""; setMsg(msg,"warn","اكتب نص أو اختار ملف."); return; }
       bytes=DF.utf8Bytes(t); label="نص ("+DF.formatBytes(bytes.length)+")";
     }
     var md5=DF.md5(bytes);
@@ -1169,7 +1172,7 @@ if(typeof module!=="undefined") module.exports=DF;
     var msg=$("urlMsg"), out=$("urlOut");
     msg.innerHTML="";
     var t=$("urlIn").value;
-    if(!t.length){ setMsg(msg,"warn","مفيش حاجة في الإدخال."); return; }
+    if(!t.length){ clearOut(out); setMsg(msg,"warn","مفيش حاجة في الإدخال."); return; }
     var full=$("urlMode").value==="full";
     try{
       showOut(out, dec
