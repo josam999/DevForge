@@ -865,10 +865,19 @@ if(typeof module!=="undefined") module.exports=DF;
     el.innerHTML='<div class="msg '+kind+'">'+esc(text)+'</div>';
   }
   function copyText(text,btn){
+    /* nothing to copy: leave the clipboard alone and do not claim a copy that did
+       not happen (the timestamp panel empties its text when it shows an error) */
+    if(!text) return;
     function done(){
       if(!btn) return;
-      var old=btn.textContent; btn.textContent="اتنسخ ✓"; btn.classList.add("done");
-      setTimeout(function(){ btn.textContent=old; btn.classList.remove("done"); },1400);
+      /* the label is kept on the button, so a second click inside the window cannot
+         store "اتنسخ ✓" as the label to come back to */
+      if(!btn.getAttribute("data-old")) btn.setAttribute("data-old",btn.textContent);
+      btn.textContent="اتنسخ ✓"; btn.classList.add("done");
+      clearTimeout(btn._doneT);
+      btn._doneT=setTimeout(function(){
+        btn.textContent=btn.getAttribute("data-old"); btn.classList.remove("done"); btn.removeAttribute("data-old");
+      },1400);
     }
     if(navigator.clipboard&&navigator.clipboard.writeText){
       navigator.clipboard.writeText(text).then(done,function(){ legacy(); });
@@ -947,7 +956,9 @@ if(typeof module!=="undefined") module.exports=DF;
   }
   function jsonRun(mode){
     var txt=$("jsonIn").value, out=$("jsonOut"), meta=$("jsonMeta"), msg=$("jsonMsg");
-    out.textContent=""; meta.textContent=""; msg.innerHTML="";
+    /* the box is emptied first, so the text behind the copy button goes with it: an
+       error below must not leave the last good result on the clipboard */
+    clearOut(out); meta.textContent=""; msg.innerHTML="";
     if(!txt.trim()){ setMsg(msg,"warn","مفيش حاجة في الإدخال."); return; }
     var chk=DF.jsonCheck(txt);
     if(!chk.ok){
@@ -1267,6 +1278,9 @@ if(typeof module!=="undefined") module.exports=DF;
   function tsRun(){
     var msg=$("tsMsg"), out=$("tsOut");
     msg.innerHTML=""; out.innerHTML="";
+    /* the table goes, so the text behind the copy button goes with it: an error or
+       an empty box must not leave yesterday's timestamp on the clipboard */
+    tsText="";
     var p=DF.parseTimestamp($("tsIn").value);
     if(p.error){ setMsg(msg,"bad",p.error); return; }
     var d=new Date(p.ms);
