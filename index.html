@@ -1069,7 +1069,10 @@ if(typeof module!=="undefined") module.exports=DF;
   /* ================= JSON ================= */
   function jsonIndentVal(){
     var v=$("jsonIndent").value;
-    return v==="tab"?"\t":Number(v);
+    /* jsonRaw builds its output by concatenating strings, so the indent has to be the
+       spaces themselves: returning Number(v) put the digit 2 (or 4) at the start of every
+       line, and the formatted result was no longer valid JSON. */
+    return v==="tab"?"\t":new Array(Number(v)+1).join(" ");
   }
   function jsonRun(mode){
     var txt=$("jsonIn").value, out=$("jsonOut"), meta=$("jsonMeta"), msg=$("jsonMsg");
