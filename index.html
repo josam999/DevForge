@@ -65,6 +65,7 @@ h1 .en{font-family:var(--mono);font-weight:700}
 }
 .search:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(167,139,250,.16)}
 .search::placeholder{color:var(--dim2)}
+.searchEmpty{margin:0 0 12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--dim);font-size:13.5px;text-align:center}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .tcard{
   text-align:start;background:var(--card);border:1px solid var(--line);border-radius:var(--r);
@@ -78,7 +79,7 @@ h1 .en{font-family:var(--mono);font-weight:700}
 .tcard .ic{width:34px;height:34px;border-radius:10px;flex:0 0 auto;display:grid;place-items:center;background:rgba(167,139,250,.13);color:var(--acc)}
 .tcard .ic svg{width:19px;height:19px}
 .tcard .nm{display:block;font-size:14px;font-weight:700;line-height:1.25}
-.tcard .sub{display:block;font-size:11px;color:var(--dim);font-family:var(--mono);direction:ltr;text-align:start}
+.tcard .sub{display:block;font-size:11px;color:var(--dim);font-family:var(--mono);direction:ltr;text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hidden{display:none!important}
 main{margin-top:16px}
 .panel{
@@ -198,6 +199,7 @@ footer a{color:var(--dim)}
 <div class="searchrow">
   <input class="search" id="search" type="search" placeholder="دوّر على أداة…" aria-label="بحث في الأدوات">
 </div>
+<p class="searchEmpty hidden" id="searchEmpty">مفيش أداة بالاسم ده. جرّب كلمة تانية، أو امسح البحث.</p>
 
 <nav class="grid" id="grid" aria-label="الأدوات">
   <button class="tcard" data-tool="json" aria-current="true">
@@ -758,6 +760,11 @@ var DF = (function(){
       if(Math.abs(num)>=1e14) return {error:"الرقم كبير أوي، مش تاريخ"};
       if(Math.abs(num)>=1e11){ ms=num; unit="ms"; }
       else { ms=num*1000; unit="s"; }
+      /* an 11-digit number is neither a sane seconds nor a sane millisecond
+         timestamp: read as seconds it printed the year 5138 as if that were a
+         date, so anything outside a plausible range is refused instead */
+      var year=new Date(ms).getUTCFullYear();
+      if(!isFinite(year)||year<1800||year>2300) return {error:"الرقم ده مش تاريخ منطقي — ثواني أو مللي ثواني من 1800 لـ 2300"};
       return {ms:Math.round(ms), unit:unit};
     }
     /* a bare YYYY-MM-DD is read by the browser as UTC midnight, so the same
@@ -933,11 +940,16 @@ if(typeof module!=="undefined") module.exports=DF;
 
   /* ---- search ---- */
   $("search").addEventListener("input",function(){
-    var q=this.value.trim().toLowerCase();
+    var q=this.value.trim().toLowerCase(), shown=0;
     cards.forEach(function(c){
       var t=(c.textContent||"").toLowerCase()+" "+(c.dataset.tool||"");
-      c.classList.toggle("hidden", q!=="" && t.indexOf(q)<0);
+      var hide = q!=="" && t.indexOf(q)<0;
+      c.classList.toggle("hidden", hide);
+      if(!hide) shown++;
     });
+    /* a search that matches nothing used to leave the page blank under the box */
+    var empty=$("searchEmpty");
+    if(empty) empty.classList.toggle("hidden", shown>0 || q==="");
   });
 
   /* ---- offline badge ---- */
@@ -1165,7 +1177,8 @@ if(typeof module!=="undefined") module.exports=DF;
     /* Arabic-Indic digits (١٢٣) are what an Arabic phone keyboard types; a number
        input threw them away and the count silently fell back to 1. */
     var raw=String($("uuidCount").value||"").replace(/[\u0660-\u0669\u06F0-\u06F9]/g,function(ch){var c=ch.charCodeAt(0);return String(c>=(0x06F0)?c-0x06F0:c-0x0660);}).replace(/[^\d]/g,"");
-    var n=Math.max(1,Math.min(200,parseInt(raw,10)||1)), list=[], i;
+    var asked=parseInt(raw,10);
+    var n=Math.max(1,Math.min(200,asked||1)), list=[], i;
     for(i=0;i<n;i++){
       var u=DF.uuidV4();
       if($("uuidUpper").checked) u=u.toUpperCase();
@@ -1173,7 +1186,10 @@ if(typeof module!=="undefined") module.exports=DF;
       list.push(u);
     }
     showOut($("uuidOut"),list.join("\n"));
-    $("uuidMsg").innerHTML="";
+    /* 0 and 500 used to be answered with 1 and 200 and no word about it */
+    $("uuidMsg").innerHTML = (Number.isFinite(asked) && asked!==n)
+      ? '<div class="msg warn">العدد اللي طلبته '+asked+'، والحد من 1 لـ 200، فعملت '+n+'.</div>'
+      : "";
   }
   $("uuidGo").addEventListener("click",makeUuids);
   $("uuidCopy").addEventListener("click",function(){ copyOut("uuidOut",this); });
