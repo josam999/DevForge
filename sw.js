@@ -1,5 +1,5 @@
 /* Dev Forge — network first, cache as fallback so the page opens offline */
-var CACHE="devforge-v2";
+var CACHE="devforge-v3";
 self.addEventListener("install",function(e){
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./apple-touch-icon.png"]); }));

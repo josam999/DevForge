@@ -654,7 +654,9 @@ var DF = (function(){
          JSON.stringify turns Infinity into null and nobody was told */
       if(!isFinite(v)) bad(i-m[0].length,"الرقم «"+m[0]+"» أكبر من مدى JavaScript، فالـ JSON ما بيقدرش يمثله");
       if(/^-?[0-9]+$/.test(m[0])){
-        try{ if(BigInt(m[0])!==BigInt(v)) warn("رقم صحيح أكبر من 2^53 («"+m[0]+"») بيتحوّل لـ "+String(v)+" لما يتنسّق"); }catch(e){}
+        /* the page keeps the digits it was given (see jsonRaw below), so this is a
+           note about other readers, not a warning that the output will be wrong */
+        try{ if(BigInt(m[0])!==BigInt(v)) warn("رقم صحيح أكبر من 2^53 («"+m[0]+"»): الصفحة بتحفظه زي ما هو، بس برامج تانية ممكن تقرّبه"); }catch(e){}
       }
       return v;
     }
@@ -679,6 +681,86 @@ var DF = (function(){
     var caret="";
     for(var i=0;i<(col-1-from)+(from>0?1:0);i++) caret+=" ";
     return {line:line,col:col,pos:pos,message:message,snippet:snippet,caret:caret+"^"};
+  }
+
+  /* ---- JSON format/minify that keeps every literal exactly as written ---- */
+  /* JSON.parse turns 12345678901234567890 into 12345678901234567000 and 1.0 into 1,
+     so formatting through it hands back a different document than the one pasted in.
+     The text is already validated by jsonCheck above, so this walk only rewrites the
+     whitespace between tokens and copies every number and string through untouched. */
+  function jsonRaw(text, indent){
+    var i=0, n=text.length;
+    function ws(){ while(i<n){ var c=text.charCodeAt(i); if(c===32||c===9||c===10||c===13) i++; else break; } }
+    function gap(level){
+      if(!indent) return "";
+      var s="\n", k;
+      for(k=0;k<level;k++) s+=indent;
+      return s;
+    }
+    function literal(){
+      var m=/^(?:-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?|true|false|null)/.exec(text.slice(i));
+      if(!m) throw new Error("token");
+      i+=m[0].length;
+      return m[0];
+    }
+    function str(){
+      var start=i; i++;
+      for(;;){
+        if(i>=n) throw new Error("unterminated");
+        var c=text.charCodeAt(i);
+        if(c===92){ i+=2; continue; }
+        if(c===34){ i++; break; }
+        i++;
+      }
+      /* the string goes back through the parser so escapes come out in their shortest
+         form: \u0645 shows as م instead of staying unreadable, and a quote or a lone
+         surrogate is still escaped correctly. The value itself never changes. */
+      return JSON.stringify(JSON.parse(text.slice(start,i)));
+    }
+    function value(level){
+      ws();
+      var c=text[i];
+      if(c==="{") return obj(level);
+      if(c==="[") return arr(level);
+      if(c==="\"") return str();
+      return literal();
+    }
+    function obj(level){
+      i++; var parts=[]; ws();
+      if(text[i]==="}"){ i++; return "{}"; }
+      for(;;){
+        ws(); var k=str(); ws();
+        if(text[i]!==":") throw new Error("colon");
+        i++;
+        parts.push(k+(indent?": ":":")+value(level+1));
+        ws();
+        if(text[i]===","){ i++; continue; }
+        if(text[i]==="}"){ i++; break; }
+        throw new Error("comma");
+      }
+      return "{"+gap(level+1)+parts.join(","+gap(level+1))+gap(level)+"}";
+    }
+    function arr(level){
+      i++; var parts=[]; ws();
+      if(text[i]==="]"){ i++; return "[]"; }
+      for(;;){
+        parts.push(value(level+1));
+        ws();
+        if(text[i]===","){ i++; continue; }
+        if(text[i]==="]"){ i++; break; }
+        throw new Error("comma");
+      }
+      return "["+gap(level+1)+parts.join(","+gap(level+1))+gap(level)+"]";
+    }
+    var out=value(0);
+    ws();
+    if(i<n) throw new Error("trailing");
+    return out;
+  }
+  /* the top-level number exactly as written, for the one place a bare value is shown */
+  function rawNumber(text){
+    var m=/^\s*(-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)\s*$/.exec(text);
+    return m?m[1]:undefined;
   }
 
   /* ---- diff ---- */
@@ -872,7 +954,8 @@ var DF = (function(){
   return {
     utf8Bytes:utf8Bytes, utf8Decode:utf8Decode, bytesToHex:bytesToHex, md5:md5, md5Text:md5Text,
     b64EncodeBytes:b64EncodeBytes, b64DecodeToBytes:b64DecodeToBytes, b64EncodeText:b64EncodeText,
-    b64DecodeText:b64DecodeText, subtleDigest:subtleDigest, jsonCheck:jsonCheck, jsonError:jsonError, splitLines:splitLines,
+    b64DecodeText:b64DecodeText, subtleDigest:subtleDigest, jsonCheck:jsonCheck, jsonError:jsonError,
+    jsonRaw:jsonRaw, rawNumber:rawNumber, splitLines:splitLines,
     diffLines:diffLines, genPassword:genPassword, entropyBits:entropyBits, uuidV4:uuidV4,
     parseTimestamp:parseTimestamp, relative:relative, htmlEncode:htmlEncode, htmlDecode:htmlDecode,
     formatBytes:formatBytes, randInt:randInt
@@ -1010,19 +1093,24 @@ if(typeof module!=="undefined") module.exports=DF;
     var jk=jw?"warn":"ok";
     if(mode==="validate"){
       setMsg(msg,jk,jm);
-      showOut(out,"صح: "+describe(val));
+      showOut(out,"صح: "+describe(val,DF.rawNumber(txt)));
       meta.textContent="مفيش أخطاء.";
       return;
     }
-    var s=mode==="min"?JSON.stringify(val):JSON.stringify(val,null,jsonIndentVal());
+    /* the output is copied from the input, not rebuilt from the parsed value, so a
+       19-digit id and a 1.0 come back exactly as they went in */
+    var s;
+    try{ s=DF.jsonRaw(txt, mode==="min"?"":jsonIndentVal()); }
+    catch(e){ setMsg(msg,"bad","الـ JSON سليم، بس الصفحة مش قادرة تنسّقه. جرّب تصغّره أو تقسمه."); return; }
     showOut(out,s);
     setMsg(msg,jk,jm);
-    meta.textContent=describe(val)+" · "+s.length.toLocaleString("en-US")+" حرف · "+(new Blob([s]).size).toLocaleString("en-US")+" بايت";
+    meta.textContent=describe(val,DF.rawNumber(txt))+" · "+s.length.toLocaleString("en-US")+" حرف · "+(new Blob([s]).size).toLocaleString("en-US")+" بايت";
   }
-  function describe(v){
+  function describe(v,rawNum){
     if(Array.isArray(v)) return "مصفوفة فيها "+v.length+" عنصر";
     if(v===null) return "null";
     if(typeof v==="object") return "كائن فيه "+Object.keys(v).length+" مفتاح";
+    if(typeof v==="number"&&rawNum!==undefined) return "number · "+rawNum;
     return typeof v+" · "+JSON.stringify(v);
   }
   $("jsonFmt").addEventListener("click",function(){ jsonRun("fmt"); });

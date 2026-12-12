@@ -49,7 +49,7 @@ What those checks showed, in numbers: MD5 of `abc` is `900150983cd24fb0d6963f7d2
 
 - **The JWT is decoded, not verified.** The signature is never checked, so a token that decodes is not a token that is real. Never treat this as authentication.
 - **MD5 and SHA-1 are broken for security.** They are here because old systems still print them, not to protect anything. Use SHA-256 or SHA-512 for anything that matters.
-- **JSON numbers go through the browser's number type.** An integer bigger than 2^53 — a 19-digit database id, for example — loses precision when the page formats it, and `1.0` comes back as `1`. The validator accepts strict JSON only: no comments, no trailing commas, no single quotes.
+- **JSON is formatted as text, not re-encoded.** Format and minify copy every number and string through exactly as written, so a 19-digit id stays a 19-digit id and `1.0` stays `1.0`; only the whitespace between tokens is rewritten. A number too large for JavaScript to hold at all (`1e400`) is refused with a message instead of coming back as `null`. The validator accepts strict JSON only: no comments, no trailing commas, no single quotes.
 - **Base64 and hashing read the whole file into memory.** A few megabytes is fine on a phone; a 200 MB file is not. Base64 output is about a third bigger than the file.
 - **The display stops at 20,000 characters.** The copy button still gets the full text, but what is on screen is cut, with a note saying so.
 - **The password meter is an estimate.** It measures the entropy of the string it just made. It does not know whether a site will accept the password, and it knows nothing about breach lists.
