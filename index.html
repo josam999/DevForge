@@ -768,6 +768,11 @@ var DF = (function(){
   /* ---- timestamp ---- */
   function parseTimestamp(input){
     var s=String(input==null?"":input).trim();
+    /* CalcForge takes Arabic-Indic digits in every field, so this box takes
+       them too; a comma between thousands is not part of the number */
+    s=s.replace(/[\u0660-\u0669]/g,function(c){ return String.fromCharCode(c.charCodeAt(0)-0x0660+48); })
+       .replace(/[\u06f0-\u06f9]/g,function(c){ return String.fromCharCode(c.charCodeAt(0)-0x06f0+48); })
+       .replace(/(\d),(?=\d{3}(\D|$))/g,"$1");
     if(!s) return {error:"اكتب رقم أو تاريخ"};
     if(/^-?\d+(\.\d+)?$/.test(s)){
       var num=Number(s), ms, unit;
@@ -1043,6 +1048,12 @@ if(typeof module!=="undefined") module.exports=DF;
       var s=DF.b64DecodeText(t);
       showOut(out,s);
       $("b64Size").textContent=DF.formatBytes(new Blob([s]).size);
+      /* a blob of bytes that is not UTF-8 came out as a quiet row of �, which
+         reads like the input was text all along */
+      var raw=DF.b64DecodeToBytes(t), bad=0;
+      try{ new TextDecoder("utf-8",{fatal:true}).decode(raw); }
+      catch(e){ bad=1; }
+      if(bad) setMsg(msg,"warn","البيانات دي مش نص UTF-8، والحروف اللي مش مقروءة بتظهر كـ �");
     }catch(e){ setMsg(msg,"bad",e.message); clearOut(out); $("b64Size").textContent=""; }
   });
   $("b64Copy").addEventListener("click",function(){ copyOut("b64Out",this); });
