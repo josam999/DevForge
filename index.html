@@ -569,7 +569,8 @@ var DF = (function(){
 
   /* ---- JSON validate with exact position ---- */
   function jsonCheck(text){
-    var i=0, n=text.length;
+    var i=0, n=text.length, warnings=[];
+    function warn(m){ if(warnings.indexOf(m)<0&&warnings.length<3) warnings.push(m); }
     function bad(pos,msg){ var e=new Error(msg); e.pos=pos; throw e; }
     function ws(){ while(i<n){ var c=text.charCodeAt(i); if(c===32||c===9||c===10||c===13) i++; else break; } }
     function val(){
@@ -594,7 +595,11 @@ var DF = (function(){
         if(text[i]!=="\"") bad(i,"المفتاح لازم يكون بين علامات تنصيص");
         var k=str(); ws();
         if(text[i]!==":") bad(i,"ناقص نقطتين «:» بعد المفتاح");
-        i++; o[k]=val(); ws();
+        i++;
+        /* two keys with the same name: only the last one survives, and the
+           formatted output showed no sign that the first value was gone */
+        if(Object.prototype.hasOwnProperty.call(o,k)) warn("المفتاح «"+k+"» متكرر، وآخر قيمة هي اللي فضلت");
+        o[k]=val(); ws();
         if(text[i]===","){ i++; ws(); if(text[i]==="}") bad(i,"فاصلة زيادة قبل «}»"); continue; }
         if(text[i]==="}"){ i++; return o; }
         if(i>=n) bad(i,"ناقص قوس «}» في الآخر");
@@ -621,16 +626,17 @@ var DF = (function(){
         if(c==="\\"){
           i++; var e=text[i];
           if(e===undefined) bad(i,"نص مش مقفول — ناقص علامة \"");
-          if("\"\\/bfnrt".indexOf(e)>=0){ i++; continue; }
           if(e==="u"){
             var hex=text.substr(i+1,4);
             if(!/^[0-9a-fA-F]{4}$/.test(hex)) bad(i,"\\u لازم بعده 4 أرقام هيكس");
-            i+=5; continue;
+            out+=String.fromCharCode(parseInt(hex,16)); i+=5; continue;
           }
+          var map={"\"":"\"","\\":"\\","/":"/","b":"\b","f":"\f","n":"\n","r":"\r","t":"\t"};
+          if(Object.prototype.hasOwnProperty.call(map,e)){ out+=map[e]; i++; continue; }
           bad(i,"علامة \\ مش مسموحة جوه النص");
         }
         if(text.charCodeAt(i)<32) bad(i,"فيه حرف تحكم جوه النص (زي سطر جديد) — لازم يبقى \\n");
-        i++;
+        out+=c; i++;
       }
     }
     function num(){
@@ -640,12 +646,19 @@ var DF = (function(){
       i+=m[0].length;
       var after=text[i];
       if(after&&/[0-9a-zA-Z.\-+]/.test(after)) bad(i,"رقم مش سليم (زيادة بعد الرقم)");
-      return Number(m[0]);
+      var v=Number(m[0]);
+      /* 1e400 passed validation and came out the other side as null, because
+         JSON.stringify turns Infinity into null and nobody was told */
+      if(!isFinite(v)) bad(i-m[0].length,"الرقم «"+m[0]+"» أكبر من مدى JavaScript، فالـ JSON ما بيقدرش يمثله");
+      if(/^-?[0-9]+$/.test(m[0])){
+        try{ if(BigInt(m[0])!==BigInt(v)) warn("رقم صحيح أكبر من 2^53 («"+m[0]+"») بيتحوّل لـ "+String(v)+" لما يتنسّق"); }catch(e){}
+      }
+      return v;
     }
     try{
       val(); ws();
       if(i<n) bad(i,"حاجة زيادة بعد نهاية الـ JSON");
-      return {ok:true};
+      return {ok:true,warnings:warnings};
     }catch(e){
       if(e && typeof e.pos==="number") return {ok:false,pos:e.pos,message:e.message};
       return {ok:false,pos:0,message:String(e.message||e)};
@@ -984,15 +997,18 @@ if(typeof module!=="undefined") module.exports=DF;
     }
     var val=JSON.parse(txt);
     out.style.color="";
+    var jw=(chk.warnings&&chk.warnings.length)?chk.warnings:null;
+    var jm=jw?("JSON سليم، بس "+jw.join(" · ")):"JSON سليم ✓";
+    var jk=jw?"warn":"ok";
     if(mode==="validate"){
-      setMsg(msg,"ok","JSON سليم ✓");
+      setMsg(msg,jk,jm);
       showOut(out,"صح: "+describe(val));
       meta.textContent="مفيش أخطاء.";
       return;
     }
     var s=mode==="min"?JSON.stringify(val):JSON.stringify(val,null,jsonIndentVal());
     showOut(out,s);
-    setMsg(msg,"ok","JSON سليم ✓");
+    setMsg(msg,jk,jm);
     meta.textContent=describe(val)+" · "+s.length.toLocaleString("en-US")+" حرف · "+(new Blob([s]).size).toLocaleString("en-US")+" بايت";
   }
   function describe(v){
@@ -1152,7 +1168,10 @@ if(typeof module!=="undefined") module.exports=DF;
     var o=pwdOpt(), msg=$("pwdMsg");
     msg.innerHTML="";
     var pw=DF.genPassword(o);
-    if(!pw){ setMsg(msg,"bad","اختار نوع واحد على الأقل."); clearOut($("pwdOut")); $("pwdOut").textContent="—"; return; }
+    if(!pw){ setMsg(msg,"bad","اختار نوع واحد على الأقل."); clearOut($("pwdOut")); $("pwdOut").textContent="—";
+      /* the meter kept the strength of the password that was just removed */
+      $("pwdBar").style.width="0%"; $("pwdLabel").textContent="—"; $("pwdBits").textContent="";
+      return; }
     showOut($("pwdOut"),pw);
     var bits=DF.entropyBits(pw.length,o);
     var pct=Math.min(100,Math.round(bits/1.28));
