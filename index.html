@@ -1233,7 +1233,9 @@ if(typeof module!=="undefined") module.exports=DF;
   var jwtH="", jwtP="";
   function fmtTime(sec){
     var d=new Date(sec*1000);
-    return d.toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"});
+    /* the times sit in an LTR table next to ISO values, so they use latin digits
+       and a fixed order instead of Arabic-Indic ones with RTL marks in them */
+    return d.toLocaleString("en-GB",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
   }
   $("jwtGo").addEventListener("click",function(){
     var msg=$("jwtMsg"), t=$("jwtIn").value.trim();
@@ -1241,7 +1243,7 @@ if(typeof module!=="undefined") module.exports=DF;
     jwtH=""; jwtP="";
     if(!t){ setMsg(msg,"warn","الصق التوكن الأول."); return; }
     var parts=t.split(".");
-    if(parts.length<2){ setMsg(msg,"bad","التوكن لازم يكون 3 أجزاء بينهم نقط (header.payload.signature)."); return; }
+    if(parts.length<3){ setMsg(msg,"bad","التوكن لازم يكون 3 أجزاء بينهم نقط (header.payload.signature)."); return; }
     var head,payload;
     try{ head=JSON.parse(DF.b64DecodeText(parts[0])); }
     catch(e){ setMsg(msg,"bad","الـ header مش JSON سليم."); return; }
